@@ -1,0 +1,10 @@
+{
+  "name": "tezcatl",
+  "private": true,
+  "type": "module",
+  "description": "Tezcatl: las pantallas de la casa (Node puro, sin dependencias)",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node ../Pruebas/ejecutar.mjs"
+  }
+}

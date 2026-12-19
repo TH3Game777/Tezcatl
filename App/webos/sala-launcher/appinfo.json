@@ -1,0 +1,18 @@
+{
+  "id": "co.tezcatl.sala",
+  "version": "0.3.3",
+  "vendor": "Tezcatl",
+  "type": "web",
+  "main": "index.html",
+  "title": "Tezcatl Sala",
+  "icon": "icon.png",
+  "splashBackground": "fondos/encendido.png",
+  "bgColor": "#101820",
+  "disableBackHistoryAPI": true,
+  "appCategory": [
+    "home"
+  ],
+  "requiredPermissions": [
+    "org.webosbrew.homechooser.applications"
+  ]
+}

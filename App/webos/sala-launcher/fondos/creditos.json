@@ -1,0 +1,33 @@
+[
+  {
+    "archivo": "costa.jpg",
+    "titulo": "Murlough bay (48770060832)",
+    "autor": "Salvatore Gerace",
+    "licencia": "CC0",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Murlough_bay_(48770060832).jpg"
+  },
+  {
+    "archivo": "montanas.jpg",
+    "titulo": "Scuol-Motta Naluns, 15-09-2023. (actm.) 09",
+    "autor": "Agnes Monkelbaan",
+    "licencia": "CC0",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Scuol-Motta_Naluns,_15-09-2023._(actm.)_09.jpg"
+  },
+  {
+    "archivo": "cascadas.jpg",
+    "titulo": "Li Phi falls with colorful sky from elevated zip line platform at sunset in Don Khon Si Phan Don Laos",
+    "autor": "Basile Morin",
+    "licencia": "CC BY-SA 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Li_Phi_falls_with_colorful_sky_from_elevated_zip_line_platform_at_sunset_in_Don_Khon_Si_Phan_Don_Laos.jpg"
+  },
+  {
+    "archivo": "encendido.png",
+    "titulo": "Scuol-Motta Naluns, 11-10-2024. (actm.) 21",
+    "autor": "Agnes Monkelbaan",
+    "licencia": "CC BY-SA 4.0",
+    "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "fuente": "https://commons.wikimedia.org/wiki/File:Scuol-Motta_Naluns,_11-10-2024._(actm.)_21.jpg",
+    "cambios": "Conversión del archivo JPEG original a PNG sin recorte ni cambio de tamaño."
+  }
+]

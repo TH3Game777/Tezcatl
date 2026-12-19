@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<title>Tezcatl Sala</title>
+<link rel="stylesheet" href="style.css">
+<script src="homechooser.js"></script>
+
+<script src="launcher.js"></script>
+</head>
+<body>
+<header><div><strong>Tezcatl</strong><span> · Sala</span></div><time id="clock"></time></header>
+<div id="opening" hidden>
+  <div class="opening-shade"></div>
+  <div class="opening-copy"><span class="opening-kicker">TEZCATL · SALA</span><strong>Un momento de calma</strong><p>Preparando tu inicio…</p></div>
+  <span id="opening-credit" class="opening-credit">Salvatore Gerace · CC0</span>
+</div>
+<div id="tezcatl-view" hidden><div class="frame-bar">Tezcatl Sala <button id="frame-close">Volver al inicio</button></div><iframe id="tezcatl-frame" title="Tezcatl Sala" allow="autoplay; fullscreen"></iframe></div>
+<div class="grupo-titulo"><strong id="group-title">Aplicaciones</strong><button id="group-back">⌂ Inicio</button></div>
+<div id="connection-status" hidden></div>
+<div id="banner" hidden>
+	<div id="banner-message">
+		<p id="banner-text"></p>
+		<p id="banner-detail" hidden></p>
+	</div>
+	<button id="banner-action" type="button" hidden>Elegir inicio</button>
+</div>
+<div id="recent" hidden>
+	<h2>Recientes</h2>
+	<div id="recent-row"></div>
+</div>
+<div id="grid"></div>
+<div id="toast" hidden></div>
+</body>
+</html>

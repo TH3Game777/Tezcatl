@@ -1,0 +1,10 @@
+{
+  "name":"Tezcatl · Colección de videos", "short_name":"Tezcatl",
+  "start_url":"/t/youtube.html?pantalla=pc", "scope":"/t/", "display":"standalone",
+  "theme_color":"#07131d", "background_color":"#07131d", "lang":"es-CO",
+  "icons":[
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

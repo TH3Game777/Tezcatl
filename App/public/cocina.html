@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="application-name" content="Tezcatl">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Tezcatl · Cocina</title>
+<link rel="stylesheet" href="/t/nucleo.css?v=2">
+<style>
+  /* --alto = alto real visible (Silk resta su barra); 100vh dejaba el borde de abajo cortado. */
+  html, body { height: var(--alto, 100vh); }
+  body { display: grid; grid-template-columns: minmax(330px, 38%) 1fr; gap: 1.6vh; padding: 1.6vh; }
+  .izq { display: flex; flex-direction: column; gap: 1.6vh; min-height: 0; }
+  .cabeza { display: flex; align-items: flex-start; justify-content: space-between; }
+  .cabeza .reloj { font-size: 11vh; }
+  .cabeza .fecha { font-size: 2.8vh; margin-top: .4vh; }
+  .completa { font-size: 2.6vh; padding: .5vh .9vw; }
+  .vinetas .vineta { grid-template-columns: 11vh 1fr; padding: .8vh; gap: 1vh; }
+  .vinetas .alfred-retrato { width: 11vh; }
+  .vinetas .globo { font-size: 2.2vh; padding: 1vh 1.4vh; }
+  .tareas { flex: 1; min-height: 0; overflow: auto; padding: 1.6vh; }
+  .botones-tareas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1vh; }
+  .botones-tareas button { font-size: 2.4vh; padding: 1.6vh .4em; }
+  .activa { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #2a2412; border: 2px solid var(--oro); border-radius: 14px; padding: 1vh 1.2vh; margin-bottom: 1vh; }
+  .activa .t { font-size: 4vh; font-variant-numeric: tabular-nums; color: var(--oro); }
+  .semana { color: var(--suave); font-size: 1.8vh; margin-top: 1vh; }
+  .huevo { margin-top: 1vh; }
+  .despensa { margin-top: 1vh; font-size: 1.9vh; color: var(--texto); background: #2a1d12; border: 1px solid var(--oro); border-radius: 12px; padding: .8vh 1.2vh; }
+  .despensa:empty { display: none; }
+  .despensa b { color: var(--oro); }
+  .despensa .idea { color: var(--suave); margin-top: .4vh; }
+  .huevo > button { width: 100%; font-size: 2.4vh; padding: 1.4vh .4em; }
+  .huevo .activa .t.listo { color: var(--verde, #7bd88f); }
+  /* Lavandería (C11): tiempo general y avisos de jabón, suavizante y remojo */
+  .lavanderia { margin-top: 1vh; }
+  .lavanderia > button { width: 100%; font-size: 2.4vh; padding: 1.4vh .4em; }
+  .lavanderia .activa { flex-wrap: wrap; }
+  .lavanderia .pasos { width: 100%; display: grid; gap: .6vh; font-size: 2vh; margin-top: .6vh; }
+  .lavanderia .paso { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .lavanderia .paso.hecho { color: var(--suave); text-decoration: line-through; }
+  .lavanderia .paso.ya { color: var(--oro); font-weight: bold; }
+  .lavanderia .ajustes { display: grid; gap: .6vh; font-size: 1.9vh; margin-top: .6vh; }
+  .lavanderia .ajustes div { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .lavanderia button.chico { padding: .4vh 1.2vh; font-size: 2vh; }
+  .der { display: flex; flex-direction: column; gap: 1.2vh; min-height: 0; }
+  .reproductor { flex: 1; min-height: 0; display: grid; grid-template-columns: 30vh 1fr; grid-template-rows: auto 1fr; gap: 1.4vh 2vh;
+    background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1.8vh; overflow: hidden; }
+  .caratula { width: 30vh; height: 30vh; border-radius: 12px; background: #000 center / cover; display: flex; align-items: center; justify-content: center; font-size: 10vh; color: #444; }
+  .info { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  .info b { font-size: 3.4vh; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .info span { color: var(--suave); font-size: 2.4vh; margin-top: .4vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barra { height: .8vh; background: #333; border-radius: 1vh; margin-top: 2vh; overflow: hidden; }
+  .barra i { display: block; height: 100%; width: 0; background: var(--oro); transition: width 1s linear; }
+  .tiempos { display: flex; justify-content: space-between; color: var(--suave); font-size: 2vh; margin-top: .6vh; font-variant-numeric: tabular-nums; }
+  .estado-mr { font-size: 1.9vh; margin-top: 1vh; color: var(--azul); }
+  .letra { grid-column: 1 / -1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; text-align: center; gap: .6vh; }
+  .letra div { font-size: 2.6vh; color: #6f7480; transition: all .3s; }
+  .letra div.actual { font-size: 4vh; color: var(--texto); font-weight: 600; }
+  .letra .sin { font-size: 2.4vh; color: var(--suave); }
+  .controles { display: grid; grid-template-columns: 1fr 1.7fr 1fr repeat(8, 1fr); gap: .8vh; }
+  .controles #bPausa { font-size: 4.4vh; border-color: var(--oro); color: var(--oro); }
+  .controles #bPausa small { color: var(--oro); font-size: 1.7vh; font-weight: 600; }
+  .controles button { font-size: 3.2vh; padding: 1vh 0; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+  .controles button small { font-size: 1.45vh; color: var(--suave); white-space: nowrap; }
+  .controles button.encendido { border-color: var(--oro); color: var(--oro); }
+  .controles button.encendido small { color: var(--oro); }
+  .controles button.primario small { color: #1b1b1b; }
+  /* Cimarrón vive en este iframe. Oculto detrás; pasa al frente si abre un diálogo o se pide la biblioteca. */
+  #cimarron { position: fixed; left: 0; top: 0; width: 100%; height: var(--alto, 100vh); border: 0; visibility: hidden; z-index: -1; background: transparent; }
+  body.cimarron-frente #cimarron { visibility: visible; z-index: 60; background: #0d0f14; }
+  .cerrar-cimarron { position: fixed; right: 1.4vh; top: 1.4vh; z-index: 61; display: none; font-size: 2.4vh; }
+  body.cimarron-frente .cerrar-cimarron { display: block; }
+  /* YouTube (módulo compartido /t/youtube.html) en capa a pantalla completa; se carga solo al abrirlo. */
+  #youtube { position: fixed; left: 0; top: 0; width: 100%; height: var(--alto, 100vh); border: 0; z-index: 65; background: #0d0f14; display: none; }
+  body.youtube-abierto #youtube { display: block; }
+  #videoteca { position:fixed; left:0; top:0; width:100%; height:var(--alto,100vh); border:0; z-index:65; background:#0d0f14; display:none; }
+  body.videoteca-abierta #videoteca { display:block; }
+  .cerrar-youtube { position: fixed; right: 1.4vh; bottom: 1.4vh; z-index: 66; display: none; font-size: 2.2vh; }
+  body.youtube-abierto .cerrar-youtube { display: block; }
+  .pregunta { position: fixed; inset: 0; background: #000b; z-index: 70; display: none; align-items: center; justify-content: center; }
+  .pregunta.abierta { display: flex; }
+  .pregunta .vineta { max-width: 70vw; font-size: 2.8vh; }
+  .pregunta .vineta .alfred-retrato { width: 16vh; }
+  .pregunta .vineta { grid-template-columns: 16vh 1fr; }
+</style>
+</head>
+<body>
+  <section class="izq">
+    <div class="cabeza"><div><div class="reloj" data-reloj></div><div class="fecha" data-fecha></div></div>
+      <button class="completa" id="completa" title="Pantalla completa (oculta la barra del navegador)">⛶</button></div>
+    <div class="vinetas" id="vinetas"></div>
+    <div class="tarjeta tareas">
+      <p class="titulo">Tareas de la casa · cronómetro</p>
+      <div id="activas"></div>
+      <div class="botones-tareas" id="botonesTareas"></div>
+      <div class="huevo" id="huevo"></div>
+      <div class="lavanderia" id="lavanderia"></div>
+      <div class="semana" id="semana"></div>
+      <div class="despensa" id="despensa"></div>
+    </div>
+  </section>
+  <section class="der">
+    <div class="reproductor">
+      <div class="caratula" id="caratula">♫</div>
+      <div class="info">
+        <b id="cTitulo">Cimarrón</b><span id="cArtista">Cargando Cimarrón…</span>
+        <div class="barra"><i id="cBarra"></i></div>
+        <div class="tiempos"><span id="cPos"></span><span id="cDur"></span></div>
+        <div class="estado-mr" id="cMr"></div>
+      </div>
+      <div class="letra" id="letra"></div>
+    </div>
+    <div class="controles">
+      <button data-c="npPrev">⏮<small>Anterior</small></button>
+      <button data-c="pausa" id="bPausa">▶<small>Reproducir</small></button>
+      <button data-c="npNext">⏭<small>Siguiente</small></button>
+      <button data-c="dj" class="primario">🎧<small>DJ</small></button>
+      <button data-c="npStar" id="bFav">♡<small>Favorita</small></button>
+      <button data-c="npTaste" id="bNo">🚫<small>No va</small></button>
+      <button data-c="npMultiroom" id="bMr">🏠<small>Multisala</small></button>
+      <button data-c="unirme" id="bUnir">🙋<small>Unirme</small></button>
+      <button data-c="npVideo">🎬<small>Video</small></button>
+      <button data-c="biblioteca">📚<small>Biblioteca</small></button>
+      <button data-c="youtube"><img src="/t/coleccion/icon.svg" alt="" style="height:1.1em;vertical-align:middle"><small data-coleccion-video>You(my)Tube</small></button>
+      <button data-c="videoteca">🎬<small>Videoteca</small></button>
+    </div>
+  </section>
+  <iframe id="cimarron" src="/app/" title="Cimarrón" allow="autoplay; fullscreen"></iframe>
+  <button class="cerrar-cimarron primario" id="cerrarCimarron">✕ Volver a la cocina</button>
+  <iframe id="videoteca" title="Videoteca" allow="autoplay; fullscreen" allowfullscreen></iframe>
+  <iframe id="youtube" title="YouTube" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+  <button class="cerrar-youtube primario" id="cerrarYoutube">✕ Volver a la cocina</button>
+  <div class="pregunta" id="pregunta"></div>
+<script src="/t/alfred.js?v=1"></script>
+<script src="/t/nucleo.js?v=2"></script>
+<script src="/t/cimarron.js?v=5"></script>
+<script>
+(function () {
+  var T = Tezcatl, $ = T.$;
+  // ---------------- alto real de la pantalla y pantalla completa
+  function alto() { document.documentElement.style.setProperty('--alto', window.innerHeight + 'px'); }
+  alto(); window.addEventListener('resize', alto);
+  $('#completa').onclick = function () {
+    var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else if (f) f.call(d).catch && f.call(d).catch(function () {});
+    setTimeout(alto, 400);
+  };
+
+  // ---------------- Cimarrón
+  var frame = $('#cimarron'), C = TezcatlCimarron(frame), biblioteca = false;
+  // Cimarrón solo pasa al frente con el diálogo que pidió el control que se tocó (Multisala → multisala,
+  // Video → video, DJ sin sesión → conexión). Ese permiso dura 8 s para que el diálogo alcance a abrir y
+  // luego mientras siga abierto. Las ventanas que Cimarrón abre por su cuenta quedan ocultas.
+  var DIALOGOS = { npMultiroom: ['multiroomDialog'], unirme: ['multiroomDialog'], npVideo: ['npVideoDialog'], dj: ['ndDialog'] };
+  var permiso = { ids: [], hasta: 0 };
+  function permitir(c) { permiso = { ids: DIALOGOS[c] || [], hasta: Date.now() + 8000 }; }
+  frame.addEventListener('load', function () { C.modo('compacto'); });
+  function frente(si) {
+    document.body.classList.toggle('cimarron-frente', si);
+    document.body.toggleAttribute('data-sin-reposo', si || document.body.classList.contains('youtube-abierto'));
+  }
+  $('#cerrarCimarron').onclick = function () { biblioteca = false; permiso = { ids: [], hasta: 0 }; C.cerrarDialogos(); C.modo('compacto'); frente(false); };
+  function mmss(s) { if (!isFinite(s) || s < 0) return ''; s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  var letraHtml = '';
+  function pintar() {
+    var e = C.estado();
+    if (!biblioteca) {
+      var enFrente = document.body.classList.contains('cimarron-frente');
+      var ids = enFrente || Date.now() < permiso.hasta ? permiso.ids : [];
+      // Excepción: una invitación a una sala que necesita «Habilitar audio» sí se muestra sola.
+      if (!ids.length && C.pideHabilitarAudio()) ids = ['multiroomDialog'];
+      var visto = C.dialogoVisible(ids);
+      frente(!!visto);
+      if (!visto && enFrente) C.cerrarDialogos();
+    }
+    // Bajo consumo solo sin actividad: mientras suena música, la pantalla no se duerme.
+    if (e.sonando) T.despertar();
+    $('#cTitulo').textContent = e.titulo || 'Cimarrón';
+    $('#cArtista').textContent = e.titulo ? e.artista : (!C.listo() ? 'Cargando Cimarrón…' : e.conectado ? 'Toque DJ para que elija la música' : 'Cimarrón no ha iniciado sesión: toque Biblioteca');
+    var car = $('#caratula');
+    if (car.getAttribute('data-src') !== e.caratula) { car.setAttribute('data-src', e.caratula); car.style.backgroundImage = e.caratula ? 'url("' + e.caratula + '")' : ''; car.textContent = e.caratula ? '' : '♫'; }
+    $('#cPos').textContent = mmss(e.posicion);
+    $('#cDur').textContent = mmss(e.duracion);
+    $('#cBarra').style.width = isFinite(e.posicion) && e.duracion > 0 ? Math.min(100, 100 * e.posicion / e.duracion) + '%' : '0';
+    $('#cMr').textContent = e.multisala ? '🏠 En multisala' : e.titulo && !e.local ? 'Suena en otro equipo · «Unirme» para escucharla aquí' : '';
+    $('#bPausa').firstChild.nodeValue = e.sonando ? '⏸' : '▶';
+    $('#bPausa').lastChild.textContent = e.sonando ? 'Pausar' : 'Reproducir';
+    $('#bFav').firstChild.nodeValue = e.favorita ? '♥' : '♡';
+    $('#bFav').classList.toggle('encendido', e.favorita);
+    $('#bNo').classList.toggle('encendido', e.excluida);
+    $('#bMr').classList.toggle('encendido', e.multisala);
+    $('#bUnir').classList.toggle('encendido', e.aquiActivo);
+    // Letra: la línea actual grande, dos antes y tres después.
+    var html;
+    if (e.lineas.length) {
+      var i = Math.max(0, e.actual), desde = Math.max(0, i - 2);
+      html = e.lineas.slice(desde, desde + 6).map(function (l, k) { return '<div' + (desde + k === e.actual ? ' class="actual"' : '') + '>' + T.esc(l || '♪') + '</div>'; }).join('');
+    } else html = '<p class="sin">' + T.esc(e.titulo ? (e.mensajeLetra || 'Sin letra para esta canción.') : '') + '</p>';
+    if (html !== letraHtml) { $('#letra').innerHTML = html; letraHtml = html; }
+  }
+  setInterval(pintar, 1000);
+  document.querySelector('.controles').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    var c = b.getAttribute('data-c'), ok = true;
+    permitir(c);
+    if (c === 'pausa') ok = C.pausaOPlay();
+    else if (c === 'dj') ok = C.dj();
+    else if (c === 'biblioteca') { biblioteca = true; C.modo('completo'); frente(true); }
+    else if (c === 'youtube') abrirYoutube();
+    else if (c === 'videoteca') abrirVideoteca();
+    else if (c === 'unirme') {
+      // Unirme NUNCA trae la música aquí ni la quita del otro equipo (antes usaba «Reproducir aquí» y
+      // se robaba el audio). Solo abre la multisala si ya hay una sala que incluye la cocina.
+      C.sala().then(function (s) {
+        if (s.activa && s.incluyeme) { if (!C.tocar('npMultiroom')) avisar('Cimarrón todavía no está listo. Intente de nuevo en un momento.', 'advierte'); }
+        else if (s.activa) avisar('Hay una sala de multisala en ' + s.lider + ', pero no incluye la cocina. Desde ' + s.lider + ' abra Multisala y marque la cocina.', 'recuerda');
+        else avisar('No hay ninguna sala de multisala abierta. Para escuchar aquí lo mismo que en otro equipo, abra Multisala en ese equipo y marque la cocina.', 'recuerda');
+      }).catch(function () { avisar('No pude consultar la multisala de Cimarrón.', 'advierte'); });
+    }
+    else ok = C.tocar(c);
+    if (!ok && b.animate) b.animate([{ opacity: .3 }, { opacity: 1 }], 500);
+    setTimeout(pintar, 300);
+  });
+
+  function abrirVideoteca() { if (C.estado().sonando) C.pausaOPlay(); $('#videoteca').setAttribute('src','/t/videoteca.html?pantalla=cocina'); document.body.classList.add('videoteca-abierta'); document.body.setAttribute('data-sin-reposo',''); }
+  function cerrarVideoteca() { $('#videoteca').setAttribute('src','about:blank'); document.body.classList.remove('videoteca-abierta'); document.body.removeAttribute('data-sin-reposo'); }
+  window.addEventListener('message', function(e) { if(e.origin===location.origin && e.data && e.data.tezcatl==='videoteca-volver')cerrarVideoteca(); });
+
+  // ---------------- YouTube: al abrirlo se pausa la música; al cerrar se descarga para que el video pare.
+  function abrirYoutube() {
+    if (C.estado().sonando) C.pausaOPlay();
+    var f = $('#youtube');
+    if (!/youtube\.html/.test(f.getAttribute('src') || '')) f.setAttribute('src', '/t/youtube.html?pantalla=cocina');
+    document.body.classList.add('youtube-abierto');
+    document.body.setAttribute('data-sin-reposo', '');
+  }
+  function cerrarYoutube() {
+    $('#youtube').setAttribute('src', 'about:blank');
+    document.body.classList.remove('youtube-abierto');
+    document.body.removeAttribute('data-sin-reposo');
+  }
+  $('#cerrarYoutube').onclick = cerrarYoutube;
+  window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.tezcatl === 'youtube-volver') cerrarYoutube(); });
+
+  function avisar(texto, gesto) {
+    var p = $('#pregunta');
+    p.innerHTML = '<article class="vineta">' + TezcatlAlfred.retrato(gesto || 'recuerda') + '<div class="globo"><span class="quien">Alfred</span>' + T.esc(texto) + '</div></article>';
+    p.classList.add('abierta'); p.onclick = function () { p.classList.remove('abierta'); };
+    clearTimeout(avisar.t); avisar.t = setTimeout(function () { p.classList.remove('abierta'); }, 9000);
+  }
+
+  // ---------------- huevo tibio: cuenta regresiva; al terminar suena, avisa y OnyxApp marca
+  // «huevo tibio con cáscara» en la próxima comida que se registre.
+  var huevoMin = 4, huevoFin = 0; // fijo: 4 minutos
+  try { huevoFin = Number(localStorage.getItem('tz-huevo-fin')) || 0; } catch (e) {}
+  function guardarHuevo() { try { if (huevoFin) localStorage.setItem('tz-huevo-fin', String(huevoFin)); else localStorage.removeItem('tz-huevo-fin'); } catch (e) {} }
+  function pitar() {
+    try {
+      var A = window.AudioContext || window.webkitAudioContext, ctx = new A();
+      [0, .45, .9, 1.6, 2.05, 2.5].forEach(function (t) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 880; g.gain.value = .25; o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + .3);
+      });
+      setTimeout(function () { ctx.close && ctx.close(); }, 4000);
+    } catch (e) {}
+  }
+  function pintarHuevo() {
+    var caja = $('#huevo');
+    if (!huevoFin) { caja.innerHTML = '<button data-huevo="iniciar">🥚 Huevo tibio · ' + huevoMin + ' min</button>'; return; }
+    caja.innerHTML = '<div class="activa"><div><b>🥚 Huevo tibio</b><div class="t" id="huevoT"></div></div><div><button data-huevo="cancelar">✕</button></div></div>';
+    ticHuevo();
+  }
+  function ticHuevo() {
+    if (!huevoFin) return;
+    var falta = huevoFin - Date.now(), el = $('#huevoT');
+    if (el) el.textContent = dur(Math.max(0, falta) + 999);
+    T.despertar();
+    if (falta > 0) return;
+    huevoFin = 0; guardarHuevo(); pintarHuevo(); pitar();
+    T.pedir('/t/api/onix/huevo', { cuerpo: { minutos: huevoMin } })
+      .then(function () { avisar('El huevo está listo. Lo dejé marcado en OnyxApp: su próxima comida lleva huevo tibio con cáscara.', 'celebra'); })
+      .catch(function () { avisar('El huevo está listo, pero OnyxApp no respondió. Márquelo a mano en la comida.', 'advierte'); });
+  }
+  setInterval(ticHuevo, 1000);
+  $('#huevo').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-huevo]'); if (!b) return;
+    huevoFin = b.getAttribute('data-huevo') === 'iniciar' ? Date.now() + huevoMin * 60000 : 0;
+    guardarHuevo(); pintarHuevo();
+  });
+
+  // ---------------- lavandería (C11, aprobado el 8 dic 2026): cronómetro general desde que arranca la lavadora,
+  // aviso para echar el jabón y luego el suavizante, y una cuenta regresiva aparte para la ropa en remojo.
+  // Los minutos se ajustan en pantalla y quedan guardados en este equipo.
+  var LAV_PASOS = [{ k: 'jabon', n: 'Echar el jabón' }, { k: 'suav', n: 'Echar el suavizante' }];
+  var lavMin = { jabon: 10, suav: 40, remojo: 30 }, lav = null, lavAjustar = false;
+  try { var lm = JSON.parse(localStorage.getItem('tz-lav-min') || 'null'); if (lm) Object.keys(lavMin).forEach(function (k) { if (lm[k] > 0) lavMin[k] = lm[k]; }); } catch (e) {}
+  try { lav = JSON.parse(localStorage.getItem('tz-lavanderia') || 'null'); } catch (e) {}
+  function guardarLav() { try { if (lav) localStorage.setItem('tz-lavanderia', JSON.stringify(lav)); else localStorage.removeItem('tz-lavanderia'); localStorage.setItem('tz-lav-min', JSON.stringify(lavMin)); } catch (e) {} }
+  function pintarLav() {
+    var caja = $('#lavanderia'), h = '';
+    if (!lav) {
+      h = '<button data-lav="iniciar">🧺 Lavandería · jabón a los ' + lavMin.jabon + ' min, suavizante a los ' + lavMin.suav + ' min</button>';
+      if (!lavAjustar) h += '<div style="text-align:right"><button class="chico" data-lav="ajustar">⚙ Ajustar minutos</button></div>';
+    } else {
+      h = '<div class="activa"><div><b>🧺 Lavandería</b><div class="t" id="lavT"></div></div><div><button data-lav="terminar">✕ Terminé</button></div><div class="pasos" id="lavPasos"></div></div>';
+    }
+    if (lavAjustar) h += '<div class="ajustes">' + [['jabon', 'Jabón a los'], ['suav', 'Suavizante a los'], ['remojo', 'Remojo']].map(function (a) {
+      return '<div><span>' + a[1] + '</span><span><button class="chico" data-lav-menos="' + a[0] + '">−</button> <b>' + lavMin[a[0]] + ' min</b> <button class="chico" data-lav-mas="' + a[0] + '">+</button></span></div>';
+    }).join('') + '<div><span></span><button class="chico" data-lav="listo">Listo</button></div></div>';
+    caja.innerHTML = h;
+    ticLav();
+  }
+  function ticLav() {
+    if (!lav) return;
+    var ahora = Date.now(), el = $('#lavT'), pasos = $('#lavPasos');
+    if (el) el.textContent = dur(ahora - lav.inicio);
+    T.despertar();
+    var h = LAV_PASOS.map(function (p) {
+      var cuando = lav.inicio + lavMin[p.k] * 60000, falta = cuando - ahora, hecho = lav.hechos[p.k];
+      if (falta <= 0 && !lav.avisados[p.k]) { lav.avisados[p.k] = true; guardarLav(); pitar(); avisar('Lavandería: hora de ' + p.n.toLowerCase() + '.', 'recuerda'); }
+      return '<div class="paso' + (hecho ? ' hecho' : falta <= 0 ? ' ya' : '') + '"><span>' + p.n + (hecho ? '' : falta > 0 ? ' en ' + dur(falta + 999) : ' · ¡ya!') + '</span>' +
+        (hecho ? '<span>✓</span>' : '<button class="chico" data-lav-hecho="' + p.k + '">✓ Listo</button>') + '</div>';
+    }).join('');
+    if (lav.remojoFin) {
+      var fr = lav.remojoFin - ahora;
+      if (fr <= 0 && !lav.avisados.remojo) { lav.avisados.remojo = true; guardarLav(); pitar(); avisar('Lavandería: ya terminó el remojo.', 'recuerda'); }
+      h += '<div class="paso' + (fr <= 0 ? ' ya' : '') + '"><span>Remojo ' + (fr > 0 ? 'termina en ' + dur(fr + 999) : '· terminó') + '</span><button class="chico" data-lav="sin-remojo">✕</button></div>';
+    } else h += '<div class="paso"><span>Ropa en remojo</span><button class="chico" data-lav="remojo">◷ ' + lavMin.remojo + ' min</button></div>';
+    if (pasos) pasos.innerHTML = h;
+  }
+  setInterval(ticLav, 1000);
+  $('#lavanderia').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var a = b.getAttribute('data-lav'), k;
+    if (a === 'iniciar') { lav = { inicio: Date.now(), hechos: {}, avisados: {}, remojoFin: 0 }; lavAjustar = false; }
+    else if (a === 'terminar') lav = null;
+    else if (a === 'remojo') { lav.remojoFin = Date.now() + lavMin.remojo * 60000; lav.avisados.remojo = false; }
+    else if (a === 'sin-remojo') { lav.remojoFin = 0; lav.avisados.remojo = false; }
+    else if (a === 'ajustar') lavAjustar = true;
+    else if (a === 'listo') lavAjustar = false;
+    else if ((k = b.getAttribute('data-lav-hecho'))) { lav.hechos[k] = true; lav.avisados[k] = true; }
+    else if ((k = b.getAttribute('data-lav-mas'))) lavMin[k] = Math.min(180, lavMin[k] + 5);
+    else if ((k = b.getAttribute('data-lav-menos'))) lavMin[k] = Math.max(5, lavMin[k] - 5);
+    else return;
+    guardarLav(); pintarLav();
+  });
+
+  // ---------------- tareas con cronómetro
+  function dur(ms) { var s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); s = s % 60; return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + s).slice(-2); }
+  function pintarTareas(r) {
+    $('#botonesTareas').innerHTML = r.catalogo.map(function (t) {
+      var corre = r.activas.some(function (a) { return a.tarea === t; });
+      return '<button data-tarea="' + T.esc(t) + '"' + (corre ? ' disabled style="opacity:.4"' : '') + '>' + T.esc(t) + '</button>';
+    }).join('');
+    $('#activas').innerHTML = r.activas.map(function (a) {
+      return '<div class="activa"><div><b>' + T.esc(a.tarea) + '</b><div class="t" data-desde="' + a.inicio + '"></div></div>' +
+        '<div><button class="primario" data-terminar="' + a.id + '">Terminé</button> <button data-descartar="' + a.id + '">✕</button></div></div>';
+    }).join('');
+    $('#semana').textContent = r.semana.length ? 'Esta semana: ' + r.semana.map(function (s) { return s.tarea + ' ' + s.minutos + ' min (' + s.veces + '×)'; }).join(' · ') : 'Toque una tarea al empezar y «Terminé» al acabar.';
+    tic();
+  }
+  function tic() { T.$$('[data-desde]').forEach(function (el) { el.textContent = dur(Date.now() - Date.parse(el.getAttribute('data-desde'))); }); }
+  setInterval(tic, 1000);
+  // Al terminar, Alfred pregunta si se registra en Quipu.
+  function preguntarQuipu(s) {
+    var p = $('#pregunta');
+    p.innerHTML = '<article class="vineta tipo-solicitud">' + TezcatlAlfred.retrato('pregunta') + '<div class="globo"><span class="quien">Alfred pregunta</span>' +
+      T.esc(s.tarea) + ': ' + s.minutos + ' min. ¿Lo registro en Quipu?<div class="acciones"><button class="primario" data-q="1">Sí, regístralo</button><button data-q="0">No</button></div></div></article>';
+    p.classList.add('abierta');
+    p.onclick = function (ev) {
+      var b = ev.target.closest('[data-q]'); if (!b) return;
+      var si = b.getAttribute('data-q') === '1';
+      p.classList.remove('abierta');
+      T.pedir('/t/api/tareas/' + s.id + '/quipu', { cuerpo: { registrar: si } }).then(function (r) {
+        pintarTareas(r);
+        if (!si) return;
+        var e = r.envio || {}, x = (e.resultados || [])[0];
+        var texto = x ? (x.estado === 'creada' ? 'Listo. Creé «' + x.rutina + '» en ' + (x.grupo || 'Quipu') + ' y quedó registrada (' + x.minutos + ' min).'
+            : x.estado === 'omitida' ? 'No la registré: esa rutina fue borrada en Quipu.' : 'Listo, quedó registrada en Quipu: ' + x.rutina + ' (' + x.minutos + ' min).')
+          : 'Quipu no respondió; lo registro apenas vuelva.';
+        p.innerHTML = '<article class="vineta">' + TezcatlAlfred.retrato(x && x.estado !== 'omitida' ? 'celebra' : 'advierte') + '<div class="globo"><span class="quien">Alfred</span>' + T.esc(texto) + '</div></article>';
+        p.classList.add('abierta'); p.onclick = function () { p.classList.remove('abierta'); };
+        setTimeout(function () { p.classList.remove('abierta'); }, 6000);
+      }).catch(function () {});
+    };
+  }
+  document.querySelector('.tareas').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var p;
+    if (b.hasAttribute('data-tarea')) p = T.pedir('/t/api/tareas/iniciar', { cuerpo: { tarea: b.getAttribute('data-tarea'), pantalla: 'cocina' } });
+    else if (b.hasAttribute('data-terminar')) p = T.pedir('/t/api/tareas/' + b.getAttribute('data-terminar') + '/terminar', { cuerpo: {} });
+    else if (b.hasAttribute('data-descartar')) p = T.pedir('/t/api/tareas/' + b.getAttribute('data-descartar') + '/descartar', { cuerpo: {} });
+    if (p) p.then(function (r) { pintarTareas(r); if (r.terminada) preguntarQuipu(r.terminada); }).catch(function (err) { $('#semana').textContent = err.message; });
+  });
+  function cargarTareas() { T.pedir('/t/api/tareas').then(pintarTareas).catch(function () {}); }
+  cargarTareas(); setInterval(cargarTareas, 30000);
+  // ---------------- Despensa: lo que vence en 3 días y un plato de las recetas que lo usa
+  function cuando(d) { return d < 0 ? 'vencido' : d === 0 ? 'hoy' : d === 1 ? 'mañana' : 'en ' + d + ' días'; }
+  function cargarDespensa() {
+    T.pedir('/t/api/despensa').then(function (r) {
+      var caja = $('#despensa');
+      if (!r || !r.porVencer || !r.porVencer.length) { caja.innerHTML = ''; return; }
+      var lista = r.porVencer.slice(0, 4).map(function (p) { return T.esc(p.nombre) + ' (' + cuando(p.dias) + ')'; }).join(', ');
+      var idea = r.sugerencias && r.sugerencias[0] ? '<div class="idea">Idea: ' + T.esc(r.sugerencias[0].plato) + ' (usa ' + T.esc(r.sugerencias[0].usa.join(', ')) + ')</div>' : '';
+      caja.innerHTML = '<b>🥫 Vence pronto:</b> ' + lista + idea;
+    }).catch(function () { $('#despensa').innerHTML = ''; });
+  }
+  cargarDespensa(); setInterval(cargarDespensa, 10 * 60 * 1000);
+  pintarHuevo();
+  pintarLav();
+
+  T.iniciar({ pantalla: 'cocina', vinetas: $('#vinetas'), maxVinetas: 1, reposo: true, despierta: true, flechas: false });
+})();
+</script>
+</body>
+</html>

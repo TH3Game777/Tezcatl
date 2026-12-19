@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="application-name" content="Tezcatl">
+<title>Tezcatl · TV Snes</title><link rel="stylesheet" href="/t/nucleo.css?v=1">
+<!-- TV Samsung con Tizen. Vitrina de SNES Manager manejada con el control remoto (flechas + OK). Sin sonido. -->
+<style>
+  body { display: flex; flex-direction: column; font-size: 2.1vh; }
+  .barra { display: flex; align-items: center; gap: 1.2vw; padding: 2.2vh 3vw 1vh; }
+  .barra h1 { font-family: var(--comic); font-weight: 400; letter-spacing: .08em; color: var(--oro); font-size: 4.2vh; margin: 0 1vw 0 0; }
+  .chips { display: flex; gap: .6vw; flex: 1; min-width: 0; overflow-x: auto; padding: 8px 6px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { padding: .45em 1em; border-radius: 99px; font-size: 1.9vh; white-space: nowrap; }
+  .chip.activo { background: var(--oro); color: #1b1b1b; border-color: var(--oro); font-weight: 700; }
+  .barra .reloj { font-size: 5vh; }
+  .tv { display: flex; gap: .4vw; align-items: center; color: var(--suave); font-size: 1.6vh; }
+  .tv button { font-size: 1.7vh; padding: .4em .8em; }
+
+  .heroe { position: relative; display: grid; grid-template-columns: 15vh 1fr 34vw; gap: 2.5vw; align-items: center; height: 25vh; flex: none; margin: 0 3vw; padding: 2.5vh 2vw; border-radius: var(--radio); overflow: hidden; background: var(--panel); }
+  .heroe .fondo { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(30px) brightness(.35); opacity: .9; transition: background-image .3s; }
+  .heroe > * { position: relative; }
+  .heroe .tapa.vacia { visibility: hidden; }
+  .heroe .tapa { width: 15vh; height: 20.5vh; border-radius: 10px; object-fit: cover; background: var(--panel2); box-shadow: 0 10px 30px #000a; }
+  .heroe h2 { font-size: 4vh; margin: 0 0 1vh; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .datos { display: flex; flex-wrap: wrap; gap: .6vw; margin-bottom: 1vh; font-size: 1.8vh; }
+  .datos span { background: #0008; border: 1px solid #fff2; padding: .25em .8em; border-radius: 99px; color: var(--suave); }
+  .datos .jugando { background: var(--verde); color: #10251a; border-color: var(--verde); font-weight: 700; }
+  .estrellas { color: var(--oro); letter-spacing: .1em; font-size: 2.6vh; }
+  .acciones-heroe { margin-top: 1.2vh; font-size: 1.8vh; display: flex; gap: .8vw; }
+  .heroe .vinetas { font-size: 1.8vh; }
+  .heroe .vineta { grid-template-columns: 80px 1fr; padding: 8px; }
+  .heroe .vineta .alfred-retrato { width: 80px; }
+
+  #filas { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 1.2vh 3vw 4vh; scrollbar-width: none; }
+  #filas::-webkit-scrollbar { display: none; }
+  /* Mueble de madera con baldas, como la Vitrina de SNES Manager */
+  .mueble { padding: 2vh 1.6vw 1vh; border-radius: 12px; background: linear-gradient(90deg, #3a2414, #4d321c 8%, #3f2817 50%, #4d321c 92%, #3a2414); box-shadow: inset 0 0 0 10px #2c1a0d, inset 0 0 40px #000c, 0 14px 30px #000a; }
+  .placa { display: flex; align-items: baseline; gap: .6em; width: max-content; margin: .6vh auto 1.6vh; padding: .35em 1.1em; border-radius: 4px; background: linear-gradient(#d8b36a, #a77e35); color: #2a1b08; box-shadow: 0 2px 4px #0008, inset 0 1px 0 #fff6; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 1.8vh; }
+  .placa small { font-weight: 700; letter-spacing: 0; }
+  .balda { margin-bottom: 3vh; }
+  .balda-items { display: flex; align-items: flex-end; gap: 2px; padding: 3vh 6px 0; background: linear-gradient(#1a0f07, #24160b 30%, #2e1c0e); box-shadow: inset 0 12px 20px #000b; }
+  .tabla { height: 1.8vh; margin: 0 -10px; border-radius: 2px; background: linear-gradient(#a8753f 0, #8a5c30 35%, #6b4524 70%, #4a2e17 100%); box-shadow: 0 10px 14px #000b, inset 0 1px 0 #e0b07a; }
+  .caja { position: relative; flex: none; padding: 0; overflow: hidden; border: 0; border-radius: 2px 2px 1px 1px; background: var(--case, #222); box-shadow: inset 1px 0 0 #ffffff40, inset -1px 0 0 #00000080, 2px 0 3px #0008; transition: transform .12s; }
+  .caja img, .caja .recorte { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background-repeat: no-repeat; }
+  .caja .difuso { position: absolute; inset: -12px; background-size: cover; background-position: center; filter: blur(7px) saturate(1.35) brightness(.6); }
+  .caja .banda { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .caja .banda b { writing-mode: vertical-rl; transform: rotate(180deg); font: 900 1vh var(--letra); white-space: nowrap; }
+  .caja .rot { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; overflow: hidden; writing-mode: vertical-rl; white-space: nowrap; color: #fff; font-weight: 800; text-shadow: 0 1px 2px #000, 0 0 6px #000c; }
+  .caja .brillo { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #ffffff38 0, #ffffff12 22%, transparent 45%, #00000030 80%, #00000066 100%); }
+  .caja.frente { border-radius: 3px; background: #111; }
+  .caja.frente .brillo { background: linear-gradient(115deg, #ffffff30 0, transparent 35%, transparent 70%, #00000040 100%); }
+  .caja.frente .sin { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 6px; text-align: center; font-size: 1.4vh; font-weight: 700; }
+  .caja.cartucho { border-radius: 6px 6px 3px 3px; box-shadow: 0 0 0 4px #9aa0a6, 0 0 0 5px #6d7277, 6px 6px 14px #000b; margin: 0 8px; }
+  .caja.jugando::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--verde); box-shadow: 0 0 10px var(--verde); }
+  .caja:focus { outline: none; transform: translateY(-2.2vh) rotate(-2deg); z-index: 2; box-shadow: 0 0 0 4px var(--oro), 8px 10px 16px #000b; }
+  .caja.frente:focus { transform: translateY(-1.6vh) scale(1.05); }
+  .chip.modo { border-style: dashed; }
+
+  #visor3d { position: fixed; inset: 0; z-index: 70; display: none; background: #0a1117; }
+  #visor3d.visible { display: block; }
+  #visor3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #visor3d .rotulo { position: absolute; left: 0; right: 0; bottom: 9vh; text-align: center; }
+  #visor3d .rotulo b { display: block; font-size: 4.4vh; }
+  #visor3d .rotulo small { color: #74d9f5; font-size: 2.4vh; }
+  #visor3d .ayuda { position: absolute; left: 0; right: 0; bottom: 3vh; text-align: center; color: var(--suave); font-size: 2vh; }
+  #visor3d .ayuda b { color: var(--texto); }
+  .mensaje { margin: 8vh auto; max-width: 60vw; text-align: center; font-size: 2.6vh; color: var(--suave); }
+
+  /* Capas a pantalla completa: YouTube, Cimarrón y videos del servidor, con barra para volver */
+  #capa { position: fixed; inset: 0; z-index: 50; background: #000; display: none; flex-direction: column; }
+  body.con-capa #capa { display: flex; }
+  #capa .barra-capa { flex: none; display: flex; align-items: center; gap: 1.2vw; padding: 1vh 2vw; background: var(--panel); border-bottom: 1px solid var(--borde); font-size: 2vh; }
+  #capa .barra-capa b { flex: 1; font-size: 2.4vh; }
+  #capa iframe { flex: 1; border: 0; width: 100%; }
+  body.capa-video #capa .barra-capa { display: none; }
+  #videos { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.4vh; padding: 2vh 3vw; }
+  #videos .vchips { display: flex; gap: .8vw; flex-wrap: wrap; align-items: center; }
+  #videos .vchips button.activo { background: var(--oro); color: #1b1b1b; border-color: var(--oro); font-weight: 700; }
+  #videos .vrejilla { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(18vw, 1fr)); gap: 1.4vh 1vw; align-content: start; padding: 6px; scrollbar-width: none; }
+  #videos .video { text-align: left; display: flex; flex-direction: column; gap: .5vh; padding: 1.6vh 1vw; border-radius: 14px; background: var(--panel); font-size: 2vh; }
+  #videos .video small { color: var(--suave); font-size: 1.6vh; }
+  #videos .video.terminado { opacity: .55; }
+  #videos .falta { grid-column: 1 / -1; font-size: 2.4vh; color: var(--suave); line-height: 1.5; }
+  #videos video { flex: 1; min-height: 0; width: 100%; background: #000; }
+  .nota-tv { position: fixed; bottom: 3vh; left: 50%; transform: translateX(-50%); background: var(--panel2); border: 2px solid var(--borde); padding: .7em 1.4em; border-radius: 99px; z-index: 60; font-size: 2vh; }
+</style></head>
+<body>
+  <header class="barra">
+    <h1>Vitrina</h1>
+    <nav class="chips" id="chips"></nav>
+    <div class="tv" id="tv"></div>
+    <div class="reloj" data-reloj></div>
+  </header>
+
+  <section class="heroe" id="heroe">
+    <div class="fondo" id="fondo"></div>
+    <img class="tapa" id="tapa" alt="">
+    <div>
+      <h2 id="titulo">Cargando juegos…</h2>
+      <div class="datos" id="datos"></div>
+      <div class="estrellas" id="estrellas"></div>
+      <div class="acciones-heroe" id="accionesHeroe"></div>
+    </div>
+    <div class="vinetas" id="vinetas"></div>
+  </section>
+
+  <main id="filas"></main>
+
+  <div id="visor3d"><canvas></canvas><div class="rotulo"></div><div class="ayuda"></div></div>
+<div id="capa">
+    <div class="barra-capa"><button data-foco data-volver class="primario">⟵ Menú principal</button><b id="capaTitulo"></b><span id="capaExtra"></span></div>
+    <iframe id="capaFrame" src="about:blank" allow="autoplay; fullscreen; encrypted-media" class="oculto"></iframe>
+    <section id="videos" class="oculto"><div class="vchips" id="vChips"></div><div class="vrejilla" id="vRejilla"></div><video id="vVideo" class="oculto" controls playsinline muted></video></section>
+  </div>
+
+<script src="/t/alfred.js?v=1"></script><script src="/t/tvsnes-3d.js?v=1"></script><script src="/t/nucleo.js?v=1"></script>
+<script>
+(function () {
+  var $ = Tezcatl.$, esc = Tezcatl.esc, pedir = Tezcatl.pedir;
+  var juegos = [], porId = {}, snesBase = '', filtro = '', tv = null, enfocadoId = null;
+
+  var V = window.Visor3D, verPortadas = false;
+  var CONSOLAS_TV = ['Xbox 360', 'PS3', 'PS4', 'Nintendo Wii'];
+  function portada(g) { return V.frenteMini(g); }
+
+  // ---------------------------------------------------------------- estantería (lomos como en SNES Manager)
+  var MARCAS = {
+    'Xbox 360': ['#5fbf2a', 'XBOX 360', '#ffffff'], 'Xbox': ['#1e6b2a', 'XBOX', '#d6f5c0'], 'PS2': ['#101418', 'PS2', '#ffffff'], 'PS3': ['#0d0d0d', 'PS3', '#ffffff'],
+    'PS4': ['#0b3d91', 'PS4', '#ffffff'], 'PS1': ['#111111', 'PlayStation', '#ffffff'], 'Nintendo Wii': ['#f4f4f4', 'Wii', '#8a9299'], 'Nintendo Wii U': ['#0aa5d8', 'Wii U', '#ffffff'],
+    'GameCube': ['#3f2f7a', 'GAMECUBE', '#ffffff']
+  };
+  var AURORA_LOMO = { de: 0.4744, a: 0.5256 };
+  function escala() { return window.innerHeight * 0.25 / 183; } // px por mm: una caja de DVD mide un cuarto de la pantalla
+  function caraLomo(g, w, h) {
+    var l = V.lomo(g);
+    if (l) return '<img src="' + esc(l) + '" alt="" loading="lazy" decoding="async">';
+    if (g.caratulaAurora) { var full = w / (AURORA_LOMO.a - AURORA_LOMO.de); return '<span class="recorte" style="background-image:url(\'' + esc(V.snes(g.caratulaAurora)) + '\');background-size:' + full.toFixed(1) + 'px ' + h + 'px;background-position:-' + (full * AURORA_LOMO.de).toFixed(1) + 'px 0"></span>'; }
+    var m = MARCAS[g.consola], arte = portada(g), banda = m ? Math.round(h * 0.13) : 0;
+    return (arte ? '<span class="difuso" style="background-image:url(\'' + esc(arte) + '\')"></span>' : '<span class="difuso" style="background:' + esc(V.colorCaja(g)) + '"></span>') +
+      (m ? '<span class="banda" style="height:' + banda + 'px;background:' + m[0] + ';color:' + m[2] + '"><b>' + esc(m[1]) + '</b></span>' : '') +
+      '<span class="rot" style="top:' + (banda + 6) + 'px;font-size:' + Math.max(9, Math.min(w * 0.5, 15)) + 'px">' + esc(g.lomoTexto || g.titulo) + '</span>';
+  }
+  function cajaHtml(g) {
+    var m = V.medidas(g), tipo = V.tipoCaja(g), k = escala(), color = V.colorCaja(g), cls = 'caja' + (g.jugando ? ' jugando' : ''), w, h, dentro;
+    if (verPortadas || tipo === 'cartucho') {
+      var f = tipo === 'cartucho' ? 1 : 0.72; w = Math.round(m.w * k * f); h = Math.round(m.h * k * f);
+      var src = portada(g);
+      cls += ' frente' + (tipo === 'cartucho' ? ' cartucho' : '');
+      dentro = src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="sin" style="background:' + esc(color) + '">' + esc(g.titulo) + '</span>';
+    } else {
+      w = Math.max(16, Math.round(m.d * k)); h = Math.round(m.h * k);
+      dentro = caraLomo(g, w, h);
+    }
+    return { ancho: w + (tipo === 'cartucho' ? 16 : 0), html: '<button class="' + cls + '" data-foco data-juego="' + esc(g.id) + '" style="width:' + w + 'px;height:' + h + 'px;--case:' + esc(color) + '">' + dentro + '<i class="brillo"></i></button>' };
+  }
+  function muebleHtml(grupos) {
+    var disp = Math.max(320, ($('#filas').clientWidth || 1800) - window.innerWidth * 0.06 - 60);
+    return '<div class="mueble">' + grupos.map(function (gr) {
+      var baldas = [], fila = [], usado = 0;
+      gr.lista.forEach(function (g) { var it = cajaHtml(g); if (fila.length && usado + it.ancho + 2 > disp) { baldas.push(fila); fila = []; usado = 0; } fila.push(it); usado += it.ancho + 2; });
+      if (fila.length) baldas.push(fila);
+      return '<div class="placa"><span>' + esc(gr.nombre) + '</span><small>' + gr.lista.length + '</small></div>' +
+        baldas.map(function (b) { return '<div class="balda"><div class="balda-items">' + b.map(function (i) { return i.html; }).join('') + '</div><div class="tabla"></div></div>'; }).join('');
+    }).join('') + '</div>';
+  }
+
+  // Portada que no carga: se cambia por el título.
+  document.addEventListener('error', function (e) {
+    var img = e.target;
+    if (!img || img.tagName !== 'IMG' || !img.parentNode || !img.parentNode.hasAttribute('data-juego')) return;
+    var g = porId[img.parentNode.getAttribute('data-juego')], d = document.createElement('div');
+    d.className = 'sin'; d.textContent = g ? g.titulo : ''; img.parentNode.replaceChild(d, img);
+  }, true);
+
+  // ---------------------------------------------------------------- héroe: el juego enfocado
+  function horas(min) { if (!min) return ''; return min < 60 ? min + ' min jugados' : (Math.round(min / 6) / 10).toString().replace('.', ',') + ' h jugadas'; }
+  function heroe(g) {
+    if (!g) return;
+    enfocadoId = g.id;
+    var src = portada(g);
+    $('#tapa').className = 'tapa' + (src ? '' : ' vacia');
+    if (src) $('#tapa').src = src; else $('#tapa').removeAttribute('src');
+    $('#fondo').style.backgroundImage = src ? 'url("' + src.replace(/"/g, '%22') + '")' : '';
+    $('#titulo').textContent = g.titulo;
+    var d = [];
+    if (g.jugando) d.push('<span class="jugando">Jugando ahora</span>');
+    [g.consola, g.ano, g.estado, horas(g.minutos)].forEach(function (x) { if (x) d.push('<span>' + esc(x) + '</span>'); });
+    $('#datos').innerHTML = d.join('');
+    var n = Math.max(0, Math.min(5, Math.round(Number(g.nota) || 0)));
+    $('#estrellas').textContent = n ? '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n) : '';
+    var hdmi = tv && tv.consolas && tv.consolas[g.consola];
+    $('#accionesHeroe').innerHTML = '<button data-foco data-ver3d="' + esc(g.id) + '"' + (hdmi && tv.configurado ? '' : ' class="primario"') + '>Ver la caja en 3D (OK)</button>' +
+      (hdmi && tv.configurado ? '<button data-foco data-entrada="' + esc(hdmi) + '" class="primario">🎮 Jugar · cambiar a ' + esc(hdmi.replace('HDMI', 'HDMI ')) + '</button>' : '');
+  }
+  document.addEventListener('focusin', function (e) {
+    var b = e.target.closest && e.target.closest('[data-juego]');
+    if (b) heroe(porId[b.getAttribute('data-juego')]);
+  });
+
+  // ---------------------------------------------------------------- vitrina
+  function porTitulo(a, b) { return a.titulo.localeCompare(b.titulo, 'es'); }
+  function visibles() { return juegos; } // físicos y digitales juntos: el formato es solo un dato interno
+  function consolas() {
+    var c = {};
+    visibles().forEach(function (g) { var k = g.consola || 'Otra'; c[k] = (c[k] || 0) + 1; });
+    return Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).map(function (k) { return { nombre: k, n: c[k] }; });
+  }
+  function pintar() {
+    var cs = consolas();
+    if (filtro && !cs.some(function (c) { return c.nombre === filtro; })) filtro = '';
+    $('#chips').innerHTML = '<button data-foco class="chip' + (filtro ? '' : ' activo') + '" data-filtro="">Todo</button>' +
+      cs.map(function (c) { return '<button data-foco class="chip' + (filtro === c.nombre ? ' activo' : '') + '" data-filtro="' + esc(c.nombre) + '">' + esc(c.nombre) + '</button>'; }).join('') +
+      '<button data-foco class="chip modo" data-modo="caras">' + (verPortadas ? 'Ver lomos' : 'Ver portadas') + '</button>' +
+      '<button data-foco class="chip" data-youtube><img src="/t/coleccion/icon.svg" alt="" style="height:1.35em;vertical-align:middle"> <span data-coleccion-video>You(my)Tube</span></button>' +
+      '<button data-foco class="chip" data-cimarron>🎵 Cimarrón</button>' +
+      '<button data-foco class="chip" data-ligero>🎵 Ligero</button>' +
+      '<button data-foco class="chip" data-videos>🎬 Videos</button>' +
+      '<button data-foco class="chip" data-nesfliz>🎥 Nesfliz</button>';
+    var grupos = [], jugando = visibles().filter(function (g) { return g.jugando; });
+    if (!filtro && jugando.length) grupos.push({ nombre: 'Jugando ahora', lista: jugando });
+    cs.forEach(function (c) { if (!filtro || filtro === c.nombre) grupos.push({ nombre: c.nombre, lista: visibles().filter(function (g) { return (g.consola || 'Otra') === c.nombre; }).sort(porTitulo) }); });
+    $('#filas').innerHTML = grupos.length ? muebleHtml(grupos) : '<p class="mensaje">SNES Manager no tiene juegos todavía.</p>';
+    $('#filas').scrollTop = 0;
+  }
+  function enfocarPrimero() {
+    var b = (enfocadoId && document.querySelector('[data-juego="' + String(enfocadoId).replace(/"/g, '') + '"]')) || document.querySelector('#filas [data-juego]');
+    if (b) { b.focus(); heroe(porId[b.getAttribute('data-juego')]); }
+  }
+
+  function cargar(primera) {
+    return pedir('/t/api/juegos').then(function (r) {
+      snesBase = r.snes || '';
+      var firma = JSON.stringify(r.juegos);
+      if (firma === cargar.firma) return;
+      cargar.firma = firma;
+      // Esta TV (consolas HDMI) muestra solo estas consolas; las demás van en la vista del TV viejo.
+      juegos = (r.juegos || []).filter(function (g) { return CONSOLAS_TV.indexOf(g.consola) >= 0; }); porId = {};
+      juegos.forEach(function (g) { porId[g.id] = g; });
+      var activo = document.activeElement, enFilas = activo && activo.closest && activo.closest('#filas');
+      pintar();
+      if (primera || enFilas) enfocarPrimero();
+      if (!juegos.length) $('#titulo').textContent = 'Sin juegos';
+    }).catch(function (e) {
+      $('#titulo').textContent = 'No logro abrir la colección';
+      $('#filas').innerHTML = '<p class="mensaje">SNES Manager no responde en el PC (' + esc(e.message) + '). Reintento en un minuto.</p>';
+      setTimeout(cargar, 60000);
+    });
+  }
+
+  // ---------------------------------------------------------------- televisor (Samsung): HDMI y apagar
+  function nota(t) { var n = $('.nota-tv') || document.body.appendChild(Object.assign(document.createElement('div'), { className: 'nota-tv' })); n.textContent = t; clearTimeout(nota.t); nota.t = setTimeout(function () { n.remove(); }, 5000); }
+  function pintarTv() {
+    if (!tv || !tv.configurado) { $('#tv').innerHTML = ''; return; }
+    $('#tv').innerHTML = 'HDMI' + (tv.entradas || []).map(function (e) { return '<button data-foco data-entrada="' + esc(e) + '" title="Cambiar a ' + esc(e) + '">' + esc(e.replace('HDMI', '')) + '</button>'; }).join('') +
+      '<button data-foco data-apagar title="Apagar el TV">⏻</button>';
+  }
+  function cargarTv() { return pedir('/t/api/tv').then(function (r) { tv = r; pintarTv(); heroe(porId[enfocadoId]); }).catch(function () {}); }
+  function orden(url, cuerpo, texto) {
+    nota(texto + '…');
+    pedir(url, { cuerpo: cuerpo || {} }).then(function () { nota(texto + ' ✓'); cargarTv(); }).catch(function (e) { nota(e.message); });
+  }
+
+  // ---------------------------------------------------------------- YouTube (módulo compartido, sin sonido en las TV)
+  var capa = '', TITULOS = { ligero: 'Cimarrón ligero', youtube: 'YouTube', cimarron: 'Cimarrón', videos: 'Videos del servidor', nesfliz: 'Nesfliz' };
+  function abrirCapa(cual) {
+    capa = cual;
+    document.body.classList.add('con-capa'); document.body.setAttribute('data-sin-reposo', '');
+    $('#capaTitulo').textContent = cual === 'youtube' ? $('[data-coleccion-video]').textContent : TITULOS[cual]; $('#capaExtra').innerHTML = '';
+    var f = $('#capaFrame');
+    f.classList.remove('oculto'); $('#videos').classList.add('oculto');
+    f.onload = function () {
+      try {
+        f.focus(); f.contentWindow.focus();
+        // Dentro del iframe (mismo origen) la tecla Atrás del control no llega a esta página: se escucha también allá.
+        if (cual === 'cimarron' || cual === 'ligero') f.contentWindow.document.addEventListener('keydown', function (e) {
+          var t = e.target, escribiendo = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+          if (e.key === 'Escape' || e.key === 'GoBack' || e.key === 'BrowserBack' || e.keyCode === 10009 || (e.key === 'Backspace' && !escribiendo)) { e.preventDefault(); cerrarCapa(); }
+        }, true);
+      } catch (err) {}
+    };
+    f.setAttribute('src', cual === 'youtube' ? '/t/youtube.html?pantalla=tvsnes' : cual === 'videos' ? '/t/videoteca.html?pantalla=tvsnes' : cual === 'nesfliz' ? '/t/nesfliz.html?pantalla=tvsnes&v=17' : cual === 'ligero' ? '/t/cimarron-ligero.html?pantalla=tvsnes' : '/app/');
+  }
+  function cerrarCapa() { // Atrás: de un video a la lista; de la capa a la vitrina
+    if (!capa) return false;
+    var antes = capa; capa = '';
+    document.body.classList.remove('con-capa', 'capa-video'); document.body.removeAttribute('data-sin-reposo');
+    $('#capaFrame').setAttribute('src', 'about:blank');
+    var b = document.querySelector('[data-' + antes + ']'); if (b) b.focus();
+    return true;
+  }
+  window.addEventListener('message', function (e) { if (e.origin !== location.origin || !e.data) return; if (e.data.tezcatl === 'nesfliz-video' && capa === 'nesfliz') { document.body.classList.toggle('capa-video', !!e.data.abierto); return; } if ((e.data.tezcatl === 'youtube-volver' && capa === 'youtube') || (e.data.tezcatl === 'videoteca-volver' && capa === 'videos') || (e.data.tezcatl === 'nesfliz-volver' && capa === 'nesfliz')) cerrarCapa(); });
+
+  // ---------------------------------------------------------------- videos del disco duro del PC (como en el comedor), con progreso guardado
+  var videos = [], actual = null, guardado = 0, seccion = 'musica', artista = '', conSonido = false;
+  var porNombre = function (a, b) { return a.localeCompare(b, 'es', { sensitivity: 'base' }); };
+  function cargarVideos() {
+    cerrarVideo();
+    $('#vRejilla').innerHTML = '<p class="falta">Buscando videos…</p>'; $('#vChips').innerHTML = '';
+    pedir('/t/api/videos').then(function (r) {
+      videos = r.videos || [];
+      if (!r.configurado) { $('#vRejilla').innerHTML = '<p class="falta">Todavía no está indicada la carpeta de videos (tezcatl.config.json → carpetaVideos).</p>'; return; }
+      if (!r.disponible) { $('#vRejilla').innerHTML = '<p class="falta">⚠ No se detecta el disco duro de los videos (' + esc(r.carpeta) + '). Revise que esté conectado y encendido.</p>'; return; }
+      if (!videos.length) { $('#vRejilla').innerHTML = '<p class="falta">El disco está conectado pero no encontré videos.</p>'; return; }
+      if (!videos.some(function (v) { return v.grupo === 'musica'; })) seccion = 'otros';
+      pintarVideos();
+    }).catch(function (e) { $('#vRejilla').innerHTML = '<p class="falta">No pude pedir la lista de videos: ' + esc(e.message) + '</p>'; });
+  }
+  function botonVideo(v) {
+    var p = v.visto && v.visto.duracion ? Math.round(100 * v.visto.segundos / v.visto.duracion) : 0;
+    var info = [v.subcarpeta, v.visto ? (v.visto.terminado ? '✓ visto' : p + ' %') : ''].filter(Boolean).join(' · ');
+    return '<button data-foco class="video' + (v.visto && v.visto.terminado ? ' terminado' : '') + '" data-video="' + esc(v.id) + '"><b>' + esc(v.titulo) + '</b><small>' + esc(info) + '</small></button>';
+  }
+  function pintarVideos() {
+    var musica = videos.filter(function (v) { return v.grupo === 'musica'; }), otros = videos.filter(function (v) { return v.grupo !== 'musica'; });
+    $('#vChips').innerHTML = '<button data-foco data-seccion="musica" class="' + (seccion === 'musica' ? 'activo' : '') + '">🎵 Música (' + musica.length + ')</button>' +
+      '<button data-foco data-seccion="otros" class="' + (seccion === 'otros' ? 'activo' : '') + '">🎬 Otros (' + otros.length + ')</button>' +
+      (seccion === 'musica' && artista ? '<button data-foco data-seccion="musica">← Artistas</button><b>' + esc(artista) + '</b>' : '');
+    var html;
+    if (seccion === 'musica' && !artista) {
+      var por = {}; musica.forEach(function (v) { por[v.artista] = (por[v.artista] || 0) + 1; });
+      html = Object.keys(por).sort(porNombre).map(function (a) { return '<button data-foco class="video" data-artista="' + esc(a) + '"><b>' + esc(a) + '</b><small>' + por[a] + ' video' + (por[a] === 1 ? '' : 's') + '</small></button>'; }).join('');
+    } else {
+      var lista = seccion === 'musica' ? musica.filter(function (v) { return v.artista === artista; }) : otros;
+      html = lista.slice().sort(function (a, b) { return porNombre(a.subcarpeta + ' ' + a.titulo, b.subcarpeta + ' ' + b.titulo); }).map(botonVideo).join('');
+    }
+    $('#vRejilla').innerHTML = html || '<p class="falta">No hay videos aquí.</p>';
+    $('#vRejilla').scrollTop = 0;
+    var p1 = $('#vRejilla [data-foco]') || $('#vChips [data-foco]'); if (p1) p1.focus();
+  }
+  function botonSonido() { $('#capaExtra').innerHTML = '<button data-foco data-sonido>' + (conSonido ? '🔊 Con sonido' : '🔇 Sin sonido') + '</button>'; }
+  function verVideo(id) {
+    actual = videos.filter(function (v) { return v.id === id; })[0]; if (!actual) return;
+    var vid = $('#vVideo');
+    $('#capaTitulo').textContent = actual.titulo; botonSonido();
+    $('#vRejilla').classList.add('oculto'); $('#vChips').classList.add('oculto'); vid.classList.remove('oculto');
+    vid.muted = !conSonido; // regla de las TV: sin sonido salvo que el usuario lo active
+    vid.src = '/t/video/' + actual.id;
+    vid.onloadedmetadata = function () { if (actual && actual.visto && !actual.visto.terminado && actual.visto.segundos > 10) vid.currentTime = actual.visto.segundos - 5; vid.play().catch(function () {}); };
+    vid.focus();
+  }
+  function guardarVisto() {
+    var vid = $('#vVideo'); if (!actual || !vid.duration) return;
+    pedir('/t/api/videos/' + actual.id + '/visto', { cuerpo: { segundos: vid.currentTime, duracion: vid.duration, pantalla: 'tvsnes' } }).catch(function () {});
+  }
+  $('#vVideo').addEventListener('timeupdate', function () { if (Date.now() - guardado > 15000) { guardado = Date.now(); guardarVisto(); } });
+  $('#vVideo').addEventListener('ended', function () { guardarVisto(); cerrarVideo(); cargarVideos(); });
+  function cerrarVideo() {
+    if (!actual) return false;
+    guardarVisto();
+    var vid = $('#vVideo'); vid.pause(); vid.removeAttribute('src'); vid.load(); vid.classList.add('oculto');
+    var id = actual.id; actual = null;
+    $('#capaTitulo').textContent = TITULOS.videos; $('#capaExtra').innerHTML = '';
+    $('#vRejilla').classList.remove('oculto'); $('#vChips').classList.remove('oculto');
+    var b = document.querySelector('[data-video="' + id + '"]'); if (b) b.focus();
+    return true;
+  }
+  // Con el video abierto: ← → saltan 15 s y OK pausa (el foco está en el video).
+  $('#vVideo').addEventListener('keydown', function (e) {
+    var vid = $('#vVideo');
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { vid.currentTime = Math.max(0, vid.currentTime + (e.key === 'ArrowLeft' ? -15 : 15)); e.preventDefault(); e.stopPropagation(); }
+    else if (e.key === 'Enter') { vid.paused ? vid.play() : vid.pause(); e.preventDefault(); e.stopPropagation(); }
+  });
+
+  // ---------------------------------------------------------------- clics / OK del control
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-filtro')) { filtro = b.getAttribute('data-filtro'); enfocadoId = null; pintar(); var p1 = document.querySelector('#filas [data-juego]'); if (p1) heroe(porId[p1.getAttribute('data-juego')]); var c = document.querySelector('[data-filtro="' + filtro.replace(/"/g, '') + '"]'); if (c) c.focus(); return; }
+    if (b.hasAttribute('data-youtube')) return abrirCapa('youtube');
+    if (b.hasAttribute('data-cimarron')) return abrirCapa('cimarron');
+    if (b.hasAttribute('data-ligero')) return abrirCapa('ligero');
+    if (b.hasAttribute('data-videos')) return abrirCapa('videos');
+    if (b.hasAttribute('data-nesfliz')) return abrirCapa('nesfliz');
+    if (b.hasAttribute('data-volver')) { capa === 'videos' ? (cerrarVideo(), artista = '', capa && cerrarCapa()) : cerrarCapa(); return; }
+    if (b.hasAttribute('data-seccion')) { seccion = b.getAttribute('data-seccion'); artista = ''; return pintarVideos(); }
+    if (b.hasAttribute('data-artista')) { artista = b.getAttribute('data-artista'); return pintarVideos(); }
+    if (b.hasAttribute('data-video')) return verVideo(b.getAttribute('data-video'));
+    if (b.hasAttribute('data-sonido')) { conSonido = !conSonido; $('#vVideo').muted = !conSonido; botonSonido(); return; }
+    if (b.hasAttribute('data-juego')) return V.abrir(porId[b.getAttribute('data-juego')]);
+    if (b.hasAttribute('data-ver3d')) return V.abrir(porId[b.getAttribute('data-ver3d')]);
+    if (b.hasAttribute('data-modo')) { var mo = b.getAttribute('data-modo'); verPortadas = !verPortadas; pintar(); var cm = document.querySelector('[data-modo="' + mo + '"]'); if (cm) cm.focus(); return; }
+    if (b.hasAttribute('data-entrada')) return orden('/t/api/tv/entrada', { entrada: b.getAttribute('data-entrada') }, 'Cambiando a ' + b.getAttribute('data-entrada'));
+    if (b.hasAttribute('data-apagar')) return orden('/t/api/tv/apagar', {}, 'Apagando el TV');
+  });
+
+  Tezcatl.iniciar({
+    pantalla: 'tvsnes', vinetas: $('#vinetas'), maxVinetas: 1, reposo: true, reposoMinutos: 15, enfocar: false,
+    alVolver: function () {
+      if (cerrarCapa()) return true;
+      if (filtro) { filtro = ''; enfocadoId = null; pintar(); enfocarPrimero(); return true; }
+      return false;
+    }
+  });
+  // Tecla Atrás del control Samsung (XF86Back = 10009): cierra YouTube o el filtro antes de salir de la página.
+  document.addEventListener('keydown', function (e) {
+    if (e.keyCode !== 10009) return;
+    if (cerrarCapa() || (filtro && (filtro = '', pintar(), enfocarPrimero(), true))) e.preventDefault();
+  });
+  // Al cerrar el visor 3D, el foco vuelve a la caja que se estaba viendo.
+  window.TVSnesAlCerrarVisor = function () { enfocarPrimero(); };
+  var anchoAntes = window.innerWidth;
+  window.addEventListener('resize', function () { if (Math.abs(window.innerWidth - anchoAntes) > 40) { anchoAntes = window.innerWidth; pintar(); enfocarPrimero(); } });
+  cargar(true); cargarTv();
+  setInterval(cargar, 5 * 60000);
+  setInterval(cargarTv, 10 * 60000);
+})();
+</script></body></html>

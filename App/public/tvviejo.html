@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="application-name" content="Tezcatl">
+<title>Tezcatl · TV viejo</title>
+<link rel="stylesheet" href="/t/nucleo.css?v=1">
+<style>
+  /* Sony Wega de tubo 4:3 por el Claro TV+ (TV Bro).
+     - Todo vive en un marco 4:3 centrado; --u es 1 % del alto del marco.
+     - Margen amplio por el sobrebarrido (overscan) del tubo.
+     - Letra gruesa, sin líneas de 1 px (parpadean en entrelazado), sin blanco puro (se corre en el tubo), casi sin animación.
+     - El marco se corre unos píxeles cada minuto y la pantalla se oscurece sola para no quemar el fósforo.
+     ?llena=1 usa toda la pantalla en vez del marco 4:3 (si el decodificador ya estira la imagen). */
+  :root { --u: min(1vh, .75vw); --texto: #e8e4d8; --suave: #a6a294; --oro: #f0bf55; --panel: #1a1d25; }
+  html.llena { --u: 1vh; }
+  body { display: flex; align-items: center; justify-content: center; background: #000; }
+  .marco { position: relative; width: calc(var(--u) * 133.333); height: calc(var(--u) * 100); background: #10131a;
+    padding: calc(var(--u) * 7) calc(var(--u) * 8); display: flex; flex-direction: column; gap: calc(var(--u) * 3);
+    transition: transform 3s linear; overflow: hidden; }
+  html.llena .marco { width: 100vw; height: 100vh; padding: 7vh 8vw; }
+
+  .arriba { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 1); }
+  .arriba .reloj { font-size: calc(var(--u) * 15); font-weight: 600; color: var(--texto); letter-spacing: -.02em; }
+  .arriba .fecha { font-size: calc(var(--u) * 4.6); font-weight: 600; color: var(--oro); }
+
+  .hoy { flex: 1; display: flex; gap: calc(var(--u) * 3); min-height: 0; }
+  .caja { flex: 1; background: var(--panel); border: 3px solid #2e3340; border-radius: calc(var(--u) * 2); padding: calc(var(--u) * 2.4) calc(var(--u) * 3); min-width: 0; overflow: hidden; }
+  .caja h2 { margin: 0 0 calc(var(--u) * 1.4); font-size: calc(var(--u) * 3.4); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+  .fila { display: flex; gap: calc(var(--u) * 2); align-items: baseline; font-size: calc(var(--u) * 3.6); font-weight: 600; line-height: 1.15; padding: calc(var(--u) * .6) 0; }
+  .fila b { color: var(--oro); min-width: 3.1em; font-variant-numeric: tabular-nums; }
+  .fila span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .fila.hecha { color: #6f7266; } .fila.hecha span { text-decoration: line-through; text-decoration-thickness: 3px; } .fila.hecha b { color: #59a57a; }
+  .vacio { font-size: calc(var(--u) * 3.6); color: var(--suave); font-weight: 600; }
+
+  /* Viñeta de Alfred, compacta y sin sombra difusa */
+  .vinetas { font-size: calc(var(--u) * 3.2); }
+  .vineta { grid-template-columns: calc(var(--u) * 13) 1fr; gap: calc(var(--u) * 2); padding: calc(var(--u) * 1.2); background: #f1ecdd; border-width: 4px; box-shadow: 5px 5px 0 #000; animation: none; }
+  .vineta .alfred-retrato { width: calc(var(--u) * 13); }
+  .globo { background: #f6f2e6; padding: calc(var(--u) * 1.2) calc(var(--u) * 2); font-weight: 600; }
+  .globo .acciones button { font-size: .9em; }
+
+  /* Reposo: negro, reloj tenue que se pasea para no marcar el tubo */
+  .reposo-capa { background: #000; }
+  .reposo-capa .reloj { font-size: calc(var(--u) * 16); font-weight: 600; color: #5d5f63; transition: transform 3s linear; }
+  .reposo-capa .fecha { color: #4a4c50; }
+  .reposo-capa .linea { color: #5d5f63; font-size: calc(var(--u) * 3.4); font-weight: 600; }
+  .aviso-red { font-size: calc(var(--u) * 3); }
+</style>
+</head>
+<body>
+<div class="marco" id="marco">
+  <div class="arriba">
+    <div class="reloj" data-reloj></div>
+    <div class="fecha" data-fecha></div>
+  </div>
+  <div class="hoy">
+    <section class="caja"><h2>Agenda de hoy</h2><div id="agenda"></div></section>
+    <section class="caja"><h2>Rutinas</h2><div id="rutinas"></div></section>
+  </div>
+  <div class="vinetas" id="vinetas"></div>
+</div>
+<script src="/t/alfred.js?v=1"></script>
+<script src="/t/nucleo.js?v=1"></script>
+<script>
+(function () {
+  var T = Tezcatl, esc = T.esc;
+  if (/[?&]llena=1/.test(location.search)) document.documentElement.classList.add('llena');
+
+  function ahoraHHMM() {
+    return new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Bogota', hour: '2-digit', minute: '2-digit', hour12: false });
+  }
+  function pintar(d) {
+    var a = d.alfred || {}, sinAlfred = !a.conectado;
+    var ya = ahoraHHMM();
+    var agenda = (a.agendaHoy || []).filter(function (e) { return !e.hora || e.hora >= ya; }).slice(0, 3);
+    T.$('#agenda').innerHTML = agenda.length
+      ? agenda.map(function (e) { return '<div class="fila"><b>' + esc(e.hora || 'Todo el día') + '</b><span>' + esc(e.titulo) + '</span></div>'; }).join('')
+      : '<div class="vacio">' + (sinAlfred ? 'Alfred no responde.' : 'Nada más por hoy.') + '</div>';
+    var rut = (a.rutinas || []).slice().sort(function (x, y) { return (x.hecha ? 1 : 0) - (y.hecha ? 1 : 0) || String(x.inicio || '99').localeCompare(String(y.inicio || '99')); }).slice(0, 4);
+    T.$('#rutinas').innerHTML = rut.length
+      ? rut.map(function (r) { return '<div class="fila' + (r.hecha ? ' hecha' : '') + '"><b>' + (r.hecha ? '✓' : esc(r.inicio || '·')) + '</b><span>' + esc(r.titulo) + '</span></div>'; }).join('')
+      : '<div class="vacio">' + (sinAlfred ? 'Sin datos de Quipu.' : 'Hoy no hay rutinas.') + '</div>';
+  }
+
+  // Contra el quemado del tubo: corre el marco y el reloj del reposo unos píxeles cada minuto.
+  var pasos = [[0, 0], [6, 4], [-5, 6], [-6, -4], [5, -6], [3, 3], [-3, -3]], i = 0;
+  setInterval(function () {
+    i = (i + 1) % pasos.length;
+    var p = pasos[i];
+    T.$('#marco').style.transform = 'translate(' + p[0] + 'px,' + p[1] + 'px)';
+    T.$$('.reposo-capa > *').forEach(function (el) { el.style.transform = 'translate(' + (p[0] * 8) + 'px,' + (p[1] * 8) + 'px)'; });
+  }, 60000);
+
+  T.iniciar({ pantalla: 'tvviejo', vinetas: T.$('#vinetas'), maxVinetas: 1, reposo: true, reposoMinutos: 20, cadaSegundos: 30, alNucleo: pintar });
+})();
+</script>
+</body>
+</html>

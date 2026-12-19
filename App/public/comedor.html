@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="application-name" content="Tezcatl">
+<title>Tezcatl · Comedor</title>
+<link rel="stylesheet" href="/t/nucleo.css?v=1">
+<style>
+  /* Tablet del comedor en horizontal: arriba reloj y accesos; abajo tres columnas: Alfred, Quipu (lo del día) y Kuxtal. */
+  body { display: grid; grid-template-columns: .85fr 1.1fr 1.05fr; grid-template-rows: auto 1fr; gap: 12px; padding: 12px; height: 100vh; overflow: hidden; font-size: 2.3vh; }
+  header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  header .reloj { font-size: 8vh; }
+  header .fecha { font-size: 2.3vh; }
+  .accesos { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .accesos button { padding: .5em .8em; font-size: 2.2vh; border-radius: 999px; background: var(--panel); }
+  .col { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: auto; }
+  .alfred .vineta { font-size: 2.2vh; }
+  .tarjeta { padding: 12px 14px; }
+  .titulo { font-size: 1.6vh; display: flex; justify-content: space-between; align-items: baseline; }
+  .vacio { color: var(--suave); font-size: 1.9vh; margin: .3em 0; }
+  .fila { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--borde); }
+  .fila:last-child { border-bottom: 0; }
+  .fila .n { flex: 1; min-width: 0; }
+  .fila .h { color: var(--suave); font-size: 1.7vh; }
+  .fila.hecha .n { text-decoration: line-through; color: var(--suave); }
+  .fila .t { color: var(--oro); font-variant-numeric: tabular-nums; }
+  .fila button { padding: .35em .8em; min-width: 3em; }
+  .listo { color: var(--oro); font-size: 1.8vh; }
+  .marca { color: var(--rojo); font-size: 1.6vh; }
+  /* Kuxtal */
+  .weed .reloj { font-size: 6vh; text-align: center; margin: 4px 0 8px; color: var(--suave); }
+  .weed.corriendo .reloj { color: var(--oro); }
+  .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .botones button { padding: .7em .4em; font-size: 2.2vh; }
+  .weed .datos { color: var(--suave); font-size: 1.8vh; margin-top: 8px; text-align: center; }
+  .weed .largo { margin-top: 8px; font-size: 1.9vh; }
+  .weed .largo .botones { margin-top: 6px; }
+  .barra-agua { height: 10px; border-radius: 6px; background: var(--panel2); overflow: hidden; margin: 6px 0 10px; }
+  .barra-agua i { display: block; height: 100%; background: var(--azul); }
+  .agua .botones { grid-template-columns: 1fr 1fr 1fr; }
+  .aviso { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: var(--panel2); border: 1px solid var(--borde); border-radius: 14px; padding: 10px 18px; z-index: 80; font-size: 2.1vh; display: none; }
+  .aviso.ver { display: block; }
+  /* Capas: Cimarrón (música / sin internet), aparatos, panel de Alfred */
+  .capa { position: fixed; inset: 0; background: var(--fondo); z-index: 50; display: none; flex-direction: column; }
+  .capa.abierta { display: flex; }
+  .capa .barra { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--borde); }
+  .capa .barra b { flex: 1; font-size: 2.4vh; }
+  .capa iframe { flex: 1; border: 0; width: 100%; background: #000; }
+  .capa.pantalla-completa .barra { display: none; } /* la Videoteca trae su propio «Volver» */
+  .capa .nota { padding: 24px; font-size: 2.4vh; color: var(--suave); }
+  /* Enrolado sobre la Videoteca / YouTube / música: el reloj sigue a la vista con sus botones (C4). */
+  .weed-chip { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 55; display: none; align-items: center; gap: 8px;
+    padding: 6px 8px 6px 14px; border-radius: 999px; background: #000c; border: 1px solid var(--borde); font-size: 2vh; font-variant-numeric: tabular-nums; }
+  .capa.abierta ~ .weed-chip { display: flex; }
+  .weed-chip b { color: var(--oro); }
+  .weed-chip .hora { color: var(--suave); }
+  .weed-chip button { padding: .3em .8em; font-size: 1.9vh; }
+  .weed-chip .largo { display: flex; gap: 6px; align-items: center; }
+  .aparatos { padding: 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .aparatos div { opacity: .45; }
+  /* Alfred pregunta tras ■ si se registra en Quipu (igual que en la cocina). */
+  .pregunta { position: fixed; inset: 0; background: #000b; z-index: 70; display: none; align-items: center; justify-content: center; }
+  .pregunta.abierta { display: flex; }
+  .pregunta .vineta { max-width: 80vw; font-size: 2.8vh; grid-template-columns: 16vh 1fr; }
+  .pregunta .vineta .alfred-retrato { width: 16vh; }
+  /* En vertical: una columna con todo, de arriba abajo. */
+  @media (orientation: portrait) {
+    body { grid-template-columns: 1fr; grid-template-rows: auto; overflow: auto; height: auto; min-height: 100vh; font-size: 1.8vh; }
+    header { flex-direction: column; align-items: flex-start; }
+    header .reloj { font-size: 6vh; }
+    .accesos { justify-content: flex-start; }
+    .accesos button { font-size: 1.7vh; }
+    .col { overflow: visible; }
+    .alfred .vineta { font-size: 1.8vh; }
+    .weed .reloj { font-size: 4.5vh; }
+    .botones button { font-size: 1.8vh; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div><div class="reloj" data-reloj></div><div class="fecha" data-fecha></div><div id="estadoCasa" class="fecha"></div></div>
+    <nav class="accesos">
+      <button data-abrir="cimarron">🎵 Cimarrón</button>
+      <button data-abrir="ligero">🎵 Ligero</button>
+      <button data-abrir="videos">🎬 Videos</button>
+      <button data-abrir="youtube"><img src="/t/coleccion/icon.svg" alt="" style="height:1.35em;vertical-align:middle"> <span data-coleccion-video>You(my)Tube</span></button>
+      <button data-abrir="aparatos">💡 Aparatos</button>
+      <button data-abrir="alfred">🎩 Alfred</button>
+    </nav>
+  </header>
+
+  <section class="col alfred"><div class="vinetas" id="vinetas"></div></section>
+
+  <section class="col">
+    <div class="tarjeta"><p class="titulo"><span>Rutinas de hoy · ▶ y ■ en las labores de casa</span></p><div id="rutinas"></div></div>
+    <div class="tarjeta"><p class="titulo"><span>Pendientes de Quipu</span></p><div id="pendientes"></div></div>
+    <div class="tarjeta"><p class="titulo"><span>Agenda de hoy</span></p><div id="eventos"></div></div>
+  </section>
+
+  <section class="col">
+    <div class="tarjeta weed" id="weed">
+      <p class="titulo"><span>Weed · Kuxtal</span></p>
+      <div class="reloj" id="weedReloj">00:00</div>
+      <div class="botones"><button id="weedRol" class="primario">◷ Enrolar</button><button id="weedLuz">✦ Encendido</button></div>
+      <div class="largo oculto" id="weedLargo"></div>
+      <div class="datos" id="weedDatos"></div>
+    </div>
+    <div class="tarjeta agua">
+      <p class="titulo"><span>Agua</span><span id="aguaTxt"></span></p>
+      <div class="barra-agua"><i id="aguaBarra" style="width:0"></i></div>
+      <div class="botones"><button data-agua="350">+350</button><button data-agua="200">+200</button><button data-agua="500">+500</button></div>
+    </div>
+    <div class="tarjeta"><p class="titulo"><span>Medicamentos de hoy</span></p><div id="meds"></div></div>
+  </section>
+
+  <div class="capa" id="capa">
+    <div class="barra"><b id="capaTitulo"></b><button id="capaCerrar" class="primario">✕ Volver</button></div>
+    <!-- Cimarrón queda cargado siempre (oculto), como en la cocina: así el comedor aparece en la multisala
+         y la música no se corta al abrir YouTube o la Videoteca. -->
+    <iframe id="cimarronFrame" class="oculto" src="/app/" title="Cimarrón" allow="autoplay; fullscreen; microphone; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    <iframe id="ligeroFrame" class="oculto" title="Cimarrón ligero" allow="autoplay"></iframe>
+    <iframe id="capaFrame" allow="autoplay; fullscreen; microphone; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    <div class="aparatos oculto" id="aparatos">
+      <div class="tarjeta">💡 Luces</div><div class="tarjeta">🔌 Enchufes</div><div class="tarjeta">📺 Televisores</div><div class="tarjeta">❄️ Ventilador / aire</div>
+      <p style="grid-column:1/-1;color:var(--suave)">Este menú está listo para cuando la estructura de los aparatos exista. Alfred lo irá llenando.</p>
+    </div>
+    <p class="nota oculto" id="capaNota"></p>
+  </div>
+  <div class="weed-chip" id="weedChip"><span>🌿 <b id="weedChipReloj"></b></span><span class="hora" id="weedChipHora"></span>
+    <button id="weedChipRol"></button><button id="weedChipLuz" class="oculto">✦ Encendido</button><span class="largo oculto" id="weedChipLargo"></span></div>
+  <div class="pregunta" id="pregunta"></div>
+  <div class="aviso" id="aviso"></div>
+<script src="/t/alfred.js?v=1"></script>
+<script src="/t/nucleo.js?v=2"></script>
+<script>
+(function () {
+  var T = Tezcatl, $ = T.$, enlaces = {}, resumen = { activas: [], ultimas: [] }, kux = null, quipu = null;
+  var avisoTimer;
+  function aviso(t) { var a = $('#aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(avisoTimer); avisoTimer = setTimeout(function () { a.classList.remove('ver'); }, 3500); }
+  function dur(ms) { var m = Math.max(0, Math.floor(ms / 60000)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; }
+  function reloj(seg) { seg = Math.max(0, Math.floor(seg)); var h = Math.floor(seg / 3600), m = Math.floor(seg % 3600 / 60), s = seg % 60, p = function (n) { return (n < 10 ? '0' : '') + n; }; return (h ? p(h) + ':' : '') + p(m) + ':' + p(s); }
+  function horaDe(iso) { return new Date(iso).toLocaleTimeString('es-CO', { timeZone: 'America/Bogota', hour: 'numeric', minute: '2-digit' }); }
+
+  // ------------------------------------------------ capas: Cimarrón, Videoteca, YouTube, aparatos y Alfred
+  var NOMBRES = { ligero: 'Cimarrón ligero', cimarron: 'Cimarrón', videos: 'Videoteca', youtube: 'YouTube', aparatos: 'Aparatos de la casa', alfred: 'Panel de Alfred' };
+  var modoLigero = false;
+  var cimarronFrame = $('#cimarronFrame'), siguienteCargaCimarron = Date.now() + 20000;
+  function recuperarCimarron() {
+    if (modoLigero) return;
+    if (Date.now() < siguienteCargaCimarron) return;
+    try { if (cimarronFrame.contentWindow.personalMusicPlayer) return; } catch (error) {}
+    // Si el iframe mostró un error antes de arrancar, vuelve a cargarlo cuando Tezcatl responde.
+    siguienteCargaCimarron = Date.now() + 20000;
+    cimarronFrame.setAttribute('src', '/app/');
+  }
+  function abrir(cual) {
+    var esCim = cual === 'cimarron', esLigero = cual === 'ligero';
+    if (esLigero && !modoLigero) { modoLigero = true; cimarronFrame.setAttribute('src', 'about:blank'); $('#ligeroFrame').setAttribute('src', '/t/cimarron-ligero.html?pantalla=comedor'); }
+    if (esCim && modoLigero) { modoLigero = false; $('#ligeroFrame').setAttribute('src', 'about:blank'); cimarronFrame.setAttribute('src', '/app/'); }
+    var url = esCim ? '/app/' : cual === 'youtube' ? '/t/youtube.html?pantalla=comedor' : cual === 'videos' ? '/t/videoteca.html?pantalla=comedor' : enlaces[cual];
+    var local = cual === 'aparatos' || esLigero;
+    var sinUrl = !local && !url;
+    $('#capaTitulo').textContent = cual === 'youtube' ? $('[data-coleccion-video]').textContent : NOMBRES[cual];
+    $('#capa').classList.toggle('pantalla-completa', cual === 'videos');
+    $('#aparatos').classList.toggle('oculto', cual !== 'aparatos');
+    $('#cimarronFrame').classList.toggle('oculto', !esCim);
+    $('#ligeroFrame').classList.toggle('oculto', !esLigero);
+    $('#capaFrame').classList.toggle('oculto', local || sinUrl || esCim);
+    $('#capaNota').classList.toggle('oculto', !sinUrl);
+    if (sinUrl) $('#capaNota').textContent = 'Todavía no tengo la dirección de esta pantalla. Se agrega en tezcatl.config.json → enlaces.' + cual + '.';
+    else if (!local && !esCim && $('#capaFrame').getAttribute('src') !== url) $('#capaFrame').setAttribute('src', url);
+    document.body.setAttribute('data-sin-reposo', '');
+    $('#capa').classList.add('abierta');
+  }
+  document.querySelector('.accesos').addEventListener('click', function (e) {
+    var a = e.target.closest('[data-abrir]'); if (a) abrir(a.getAttribute('data-abrir'));
+  });
+  // Cerrar la capa no detiene la música: Cimarrón sigue sonando en su iframe.
+  function cerrarCapa() {
+    $('#capa').classList.remove('abierta'); document.body.removeAttribute('data-sin-reposo');
+    var frame = $('#capaFrame');
+    if (/^\/t\/(videoteca|youtube)\.html(?:\?|$)/.test(frame.getAttribute('src') || '')) frame.setAttribute('src', 'about:blank');
+  }
+  $('#capaCerrar').onclick = cerrarCapa;
+  // El módulo de YouTube avisa cuando se pulsa Atrás sin nada abierto.
+  window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && (e.data.tezcatl === 'youtube-volver' || e.data.tezcatl === 'videoteca-volver')) cerrarCapa(); });
+
+  // ------------------------------------------------ rutinas de hoy (Quipu vía Alfred) con cronómetro de Tezcatl
+  function terminadaHoy(titulo) {
+    var hoy = T.datos() && T.datos().hoy, dia = function (iso) { return new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Bogota' }); };
+    return (resumen.ultimas || []).filter(function (s) { return s.tarea === titulo && s.fin && (!hoy || dia(s.fin) === hoy); })[0];
+  }
+  // Pedido de el usuario (1-12-2026): cronómetro solo en las labores de la cocina (lavar loza, cocinar, aseo, lavandería).
+  // Las demás rutinas (almorzar, etc.) solo se muestran y quedan con ✓ cuando están hechas en Quipu.
+  function conCronometro(titulo) {
+    var t = String(titulo || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return /\b(lavar loza|loza|cocinar|aseo|lavanderia)\b/.test(t);
+  }
+  function pintarRutinas(d) {
+    var rut = (d.alfred.rutinas || []);
+    if (!rut.length) { $('#rutinas').innerHTML = '<p class="vacio">' + (d.alfred.conectado ? 'Hoy no hay rutinas en Quipu.' : 'Alfred no responde; las rutinas vuelven cuando esté encendido.') + '</p>'; return; }
+    $('#rutinas').innerHTML = rut.map(function (r) {
+      var act = resumen.activas.filter(function (a) { return a.tarea === r.titulo; })[0];
+      var hoyHecha = !r.hecha && !act && terminadaHoy(r.titulo);
+      var boton = r.hecha ? '<span class="listo">✓</span>' : act ? '<button class="primario" data-terminar="' + act.id + '">■</button>'
+        : hoyHecha ? '<span class="listo">✓ ' + dur(Math.max(60000, Date.parse(hoyHecha.fin) - Date.parse(hoyHecha.inicio))) + '</span>'
+        : !conCronometro(r.titulo) ? ''
+        : '<button data-iniciar="' + T.esc(r.titulo) + '" data-grupo="' + T.esc(r.grupo || '') + '">▶</button>';
+      return '<div class="fila' + (r.hecha || hoyHecha ? ' hecha' : '') + '"><div class="n">' + T.esc(r.titulo) + '<div class="h">' + T.esc([r.grupo, r.inicio && r.inicio + '–' + r.fin].filter(Boolean).join(' · ')) + '</div></div>' +
+        (act ? '<span class="t" data-desde="' + act.inicio + '"></span>' : '') + boton + '</div>';
+    }).join('');
+    tic();
+  }
+  function preguntarQuipu(s) {
+    var p = $('#pregunta');
+    p.innerHTML = '<article class="vineta tipo-solicitud">' + TezcatlAlfred.retrato('pregunta') + '<div class="globo"><span class="quien">Alfred pregunta</span>' +
+      T.esc(s.tarea) + ': ' + s.minutos + ' min. ¿Lo registro en Quipu?<div class="acciones"><button class="primario" data-q="1">Sí, regístralo</button><button data-q="0">No</button></div></div></article>';
+    p.classList.add('abierta');
+    p.onclick = function (ev) {
+      var b = ev.target.closest('[data-q]'); if (!b) return;
+      var si = b.getAttribute('data-q') === '1';
+      p.classList.remove('abierta');
+      T.pedir('/t/api/tareas/' + s.id + '/quipu', { cuerpo: { registrar: si } }).then(function (r) {
+        resumen = r; if (T.datos()) pintarRutinas(T.datos());
+        if (!si) return;
+        var e = r.envio || {}, x = (e.resultados || [])[0];
+        var texto = x ? (x.estado === 'creada' ? 'Listo. Creé «' + x.rutina + '» en ' + (x.grupo || 'Quipu') + ' y quedó registrada (' + x.minutos + ' min).'
+            : x.estado === 'omitida' ? 'No la registré: esa rutina fue borrada en Quipu.' : 'Listo, quedó registrada en Quipu: ' + x.rutina + ' (' + x.minutos + ' min).')
+          : 'Quipu no respondió; lo registro apenas vuelva.';
+        p.innerHTML = '<article class="vineta">' + TezcatlAlfred.retrato(x && x.estado !== 'omitida' ? 'celebra' : 'advierte') + '<div class="globo"><span class="quien">Alfred</span>' + T.esc(texto) + '</div></article>';
+        p.classList.add('abierta'); p.onclick = function () { p.classList.remove('abierta'); };
+        setTimeout(function () { p.classList.remove('abierta'); }, 6000);
+      }).catch(function () {});
+    };
+  }
+  $('#rutinas').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    b.disabled = true;
+    var p = b.hasAttribute('data-iniciar') ? T.pedir('/t/api/tareas/iniciar', { cuerpo: { tarea: b.getAttribute('data-iniciar'), grupo: b.getAttribute('data-grupo') || undefined, pantalla: 'comedor' } })
+      : T.pedir('/t/api/tareas/' + b.getAttribute('data-terminar') + '/terminar', { cuerpo: {} });
+    p.then(function (r) { resumen = r; if (T.datos()) pintarRutinas(T.datos()); if (r.terminada) preguntarQuipu(r.terminada); })
+      .catch(function () { b.disabled = false; cargarTareas(); });
+  });
+  function cargarTareas() { T.pedir('/t/api/tareas', { timeoutMs: 10000 }).then(function (r) { resumen = r; if (T.datos()) pintarRutinas(T.datos()); }).catch(function () {}); }
+
+  // ------------------------------------------------ Quipu: pendientes y agenda de hoy
+  function pintarQuipu() {
+    if (!quipu) return;
+    if (quipu.error) { $('#pendientes').innerHTML = $('#eventos').innerHTML = '<p class="vacio">' + T.esc(quipu.error) + '</p>'; return; }
+    var pend = quipu.recordatorios.map(function (x) { return { id: x.id, titulo: x.titulo, h: 'Recordatorio' + (x.hora ? ' · ' + x.hora : ''), marca: x.vencido ? 'vencido' : '' }; })
+      .concat(quipu.tareas.map(function (x) { return { id: x.id, titulo: (x.importante ? '★ ' : '') + x.titulo, h: x.lista, marca: x.vencida ? 'vencida' : '' }; }));
+    $('#pendientes').innerHTML = pend.length ? pend.map(function (x) {
+      return '<div class="fila"><div class="n">' + T.esc(x.titulo) + '<div class="h">' + T.esc(x.h) + (x.marca ? ' · <span class="marca">' + x.marca + '</span>' : '') + '</div></div><button data-hecho="' + T.esc(x.id) + '">✓</button></div>';
+    }).join('') : '<p class="vacio">Nada pendiente para hoy.</p>';
+    $('#eventos').innerHTML = quipu.eventos.length ? quipu.eventos.map(function (x) {
+      return '<div class="fila"><div class="n">' + T.esc(x.titulo) + (x.lugar ? '<div class="h">' + T.esc(x.lugar) + '</div>' : '') + '</div><span class="h">' + T.esc(x.hora) + '</span></div>';
+    }).join('') : '<p class="vacio">Sin eventos hoy.</p>';
+  }
+  function cargarQuipu() { T.pedir('/t/api/quipu/hoy', { timeoutMs: 15000 }).then(function (r) { quipu = r; pintarQuipu(); }).catch(function (e) { quipu = { error: e.message }; pintarQuipu(); }); }
+  $('#pendientes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-hecho]'); if (!b) return;
+    b.disabled = true; b.textContent = '…';
+    T.pedir('/t/api/quipu/hecho/' + encodeURIComponent(b.getAttribute('data-hecho')), { cuerpo: {} })
+      .then(function (r) { quipu = r; pintarQuipu(); if (r.mensaje) aviso(r.mensaje); })
+      .catch(function (err) { aviso(err.message); cargarQuipu(); });
+  });
+
+  // ------------------------------------------------ Kuxtal: weed, agua y medicamentos
+  function pintarKuxtal() {
+    if (!kux) return;
+    if (kux.error) { $('#weedDatos').textContent = kux.error; $('#meds').innerHTML = '<p class="vacio">' + T.esc(kux.error) + '</p>'; return; }
+    var w = kux.weed, h = w.hoy;
+    $('#weed').classList.toggle('corriendo', !!w.activo);
+    $('#weedRol').textContent = w.activo ? '■ Terminé de enrolar' : '◷ Enrolar';
+    $('#weedDatos').textContent = 'Hoy: ' + h.enrolados + ' enrolado' + (h.enrolados === 1 ? '' : 's') + (h.segundos ? ' (' + dur(h.segundos * 1000) + ')' : '') +
+      ' · ' + h.encendidos + ' encendido' + (h.encendidos === 1 ? '' : 's') + (w.ultimoEncendido ? ' · último ' + horaDe(w.ultimoEncendido) : '');
+    if (!w.activo) $('#weedLargo').classList.add('oculto');
+    var a = kux.agua;
+    $('#aguaTxt').textContent = a.ml + (a.meta ? ' / ' + a.meta : '') + ' ml';
+    $('#aguaBarra').style.width = (a.meta ? Math.min(100, Math.round(a.ml / a.meta * 100)) : 0) + '%';
+    $('#meds').innerHTML = kux.medicamentos.length ? kux.medicamentos.map(function (m) {
+      var hecho = m.estado === 'taken';
+      return '<div class="fila' + (m.estado ? ' hecha' : '') + '"><div class="n">' + T.esc(m.nombre) + '<div class="h">' + T.esc([m.hora, m.dosis].filter(Boolean).join(' · ')) + '</div></div>' +
+        (m.estado ? '<span class="listo">' + (hecho ? '✓ tomado' : 'no tomado') + '</span>' : '<button data-med="' + T.esc(m.id) + '" data-hora="' + T.esc(m.hora) + '">✓</button>') + '</div>';
+    }).join('') : '<p class="vacio">Sin medicamentos programados.</p>';
+    ticWeed();
+  }
+  function ticWeed() {
+    if (!kux || kux.error) return;
+    var w = kux.weed;
+    $('#weedReloj').textContent = w.activo ? reloj((Date.now() - Date.parse(w.activo.inicio)) / 1000) : '00:00';
+    $('#weedChipReloj').textContent = w.activo ? reloj((Date.now() - Date.parse(w.activo.inicio)) / 1000) : '';
+    $('#weedChipRol').textContent = w.activo ? '■ Terminé' : '◷ Enrolar';
+    $('#weedChipLuz').classList.toggle('oculto', !w.activo);
+    if (!w.activo) $('#weedChipLargo').classList.add('oculto');
+    $('#weedChipHora').textContent = new Date().toLocaleTimeString('es-CO', { timeZone: 'America/Bogota', hour: 'numeric', minute: '2-digit' });
+  }
+  function cargarKuxtal() { T.pedir('/t/api/kuxtal', { timeoutMs: 10000 }).then(function (r) { kux = r; pintarKuxtal(); }).catch(function (e) { kux = { error: e.message }; pintarKuxtal(); }); }
+  function kuxtal(accion, cuerpo, boton) {
+    if (boton) boton.disabled = true;
+    return T.pedir('/t/api/kuxtal/' + accion, { cuerpo: cuerpo || {} })
+      .then(function (r) { kux = r; pintarKuxtal(); if (r.mensaje) aviso(r.mensaje); })
+      .catch(function (e) { aviso(e.message); cargarKuxtal(); })
+      .then(function () { if (boton) boton.disabled = false; });
+  }
+  $('#weedRol').onclick = function () {
+    var w = kux && kux.weed; if (!w) return;
+    if (!w.activo) { kuxtal('weed-iniciar', {}, this); return; }
+    var seg = (Date.now() - Date.parse(w.activo.inicio)) / 1000;
+    if (seg <= w.largoSegundos) { kuxtal('weed-detener', {}, this); return; }
+    // Igual que Kuxtal: si pasó de 30 min, pregunta si se le olvidó detenerlo.
+    var l = $('#weedLargo');
+    l.innerHTML = '¿De verdad duró ' + dur(seg * 1000) + '? Empezó a las ' + horaDe(w.activo.inicio) + '.<div class="botones"><button class="primario" data-seg="' + w.tipicaSegundos + '">Guardar ' + dur(w.tipicaSegundos * 1000) + ' (típica)</button><button data-seg="0">Sí, ' + dur(seg * 1000) + '</button></div>';
+    l.classList.remove('oculto');
+  };
+  $('#weedLargo').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-seg]'); if (!b) return;
+    var s = Number(b.getAttribute('data-seg')) || 0;
+    $('#weedLargo').classList.add('oculto');
+    kuxtal('weed-detener', s ? { segundos: s } : {});
+  });
+  $('#weedLuz').onclick = function () { kuxtal('weed-encendido', {}, this); };
+  // Los mismos botones, desde la píldora que flota sobre los videos. Si pasó de 30 min, la pregunta sale ahí mismo.
+  $('#weedChipRol').onclick = function () {
+    $('#weedRol').onclick.call(this);
+    var l = $('#weedLargo'), c = $('#weedChipLargo');
+    if (l.classList.contains('oculto')) return;
+    l.classList.add('oculto');
+    c.innerHTML = l.querySelector('.botones').innerHTML;
+    c.classList.remove('oculto');
+  };
+  $('#weedChipLargo').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-seg]'); if (!b) return;
+    var s = Number(b.getAttribute('data-seg')) || 0;
+    $('#weedChipLargo').classList.add('oculto');
+    kuxtal('weed-detener', s ? { segundos: s } : {});
+  });
+  $('#weedChipLuz').onclick = function () { kuxtal('weed-encendido', {}, this); };
+  document.querySelector('.agua').addEventListener('click', function (e) { var b = e.target.closest('[data-agua]'); if (b) kuxtal('agua', { ml: Number(b.getAttribute('data-agua')) }, b); });
+  $('#meds').addEventListener('click', function (e) { var b = e.target.closest('[data-med]'); if (b) kuxtal('medicamento', { id: b.getAttribute('data-med'), hora: b.getAttribute('data-hora') }, b); });
+
+  // ------------------------------------------------ relojes y arranque
+  function tic() { T.$$('[data-desde]').forEach(function (el) { el.textContent = dur(Date.now() - Date.parse(el.getAttribute('data-desde'))); }); }
+  setInterval(tic, 15000);
+  setInterval(ticWeed, 1000);
+  cargarTareas(); setInterval(cargarTareas, 30000);
+  cargarKuxtal(); setInterval(cargarKuxtal, 30000);
+  cargarQuipu(); setInterval(cargarQuipu, 60000);
+
+  T.iniciar({ pantalla: 'comedor', vinetas: $('#vinetas'), maxVinetas: 3, reposo: true, reposoMinutos: 10, flechas: false,
+    alDespertar: function () { cargarKuxtal(); cargarQuipu(); },
+    alReconectar: function () { cargarTareas(); cargarKuxtal(); cargarQuipu(); },
+    alNucleo: function (d) {
+      recuperarCimarron();
+      enlaces = d.enlaces || {};
+      pintarRutinas(d);
+      $('#estadoCasa').textContent = d.alfred.conectado ? '' : 'Alfred no responde';
+    } });
+})();
+</script>
+</body>
+</html>

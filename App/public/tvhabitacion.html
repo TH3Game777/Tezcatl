@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07131d">
+<title>TVHabitacion — Tezcatl</title>
+<link rel="icon" href="/t/habitacion/icon.svg">
+<link rel="stylesheet" href="/t/habitacion/estilo.css">
+</head>
+<body class="tv">
+<div id="lienzo">
+  <main id="inicio">
+    <header>
+      <div class="marca"><img src="/t/habitacion/icon.svg" alt=""><div><small>Tezcatl</small><h1>Habitación</h1></div></div>
+      <div class="cabecera">
+        <button data-accion="alfred" data-icono="aviso">Alfred <span id="cantidad" hidden></span></button>
+        <button data-accion="vinculo" data-icono="movil" id="telefono">iPhone</button>
+        <div class="hora"><strong data-reloj></strong><span data-fecha></span></div>
+      </div>
+    </header>
+    <section id="postal">
+      <canvas id="escena" width="1920" height="1080" aria-hidden="true"></canvas>
+      <div class="sombra"></div>
+      <div class="descripcion">
+        <small>Ventana <span id="numero"></span></small>
+        <h2 id="titulo" aria-live="polite"></h2>
+        <button class="primario" data-accion="ventana" data-icono="ampliar">Abrir ventana</button>
+      </div>
+      <div class="selector">
+        <button data-accion="anterior" data-icono="izquierda" aria-label="Paisaje anterior"></button>
+        <button data-accion="paisaje" data-icono="derecha" aria-label="Siguiente paisaje"></button>
+      </div>
+    </section>
+    <nav class="apps" aria-label="Entretenimiento">
+      <button data-accion="nesfliz" data-icono="cine"><span>Nesfliz</span></button>
+      <button data-accion="youtube" data-icono="video"><span data-coleccion-video>You(my)Tube</span></button>
+      <button data-accion="musica" data-icono="musica"><span>Cimarrón</span></button>
+      <button data-accion="arcade" data-icono="juego"><span>OwnArcade</span></button>
+    </nav>
+    <nav class="ajustes" aria-label="Descanso">
+      <button data-accion="luz" data-icono="luna">Modo nocturno <span id="modo"></span></button>
+      <button data-accion="tiempo" data-icono="tiempo">Temporizador <span id="resta"></span></button>
+      <button data-accion="preparar" data-icono="cama">Rutina nocturna <span>10 min</span></button>
+    </nav>
+  </main>
+  <section id="visor" hidden>
+    <iframe id="marco" title="Aplicación" allow="autoplay; fullscreen 'none'; picture-in-picture 'none'"></iframe>
+  </section>
+  <section id="ambiente" hidden>
+    <div id="esferas" hidden><strong data-reloj></strong><span data-fecha></span></div>
+    <div id="paso" hidden><small id="etapa"></small><h2 id="tarea"></h2><strong id="cuenta"></strong>
+      <progress max="1" value="0" id="avance"></progress>
+      <div class="fila"><button data-accion="inicio">Salir</button><button data-accion="saltar" id="saltar">Siguiente paso</button></div>
+    </div>
+  </section>
+  <nav id="flotante" hidden>
+    <button data-accion="opciones" data-icono="ajustes" aria-label="Controles de la habitación">Habitación</button>
+  </nav>
+  <div id="cortina" hidden>
+    <section id="panel" role="dialog" aria-modal="true" aria-labelledby="subtitulo">
+      <header><h2 id="subtitulo"></h2><button data-accion="cerrar" data-icono="cerrar" aria-label="Cerrar"></button></header>
+      <div id="opciones" class="opciones" hidden>
+        <button data-accion="inicio" data-icono="inicio">Inicio</button>
+        <button data-accion="musica" data-icono="musica">Cimarrón</button>
+        <button data-accion="luz" data-icono="luna">Modo nocturno</button>
+        <button data-accion="tiempo" data-icono="tiempo">Temporizador</button>
+        <button data-accion="paisaje" data-icono="ventana">Otro paisaje</button>
+        <button data-accion="reloj" data-icono="tiempo">Solo reloj</button>
+        <button data-accion="ventana" data-icono="ventana">Ventana</button>
+        <button data-accion="negro" data-icono="reposo">Detener y oscurecer</button>
+      </div>
+      <div id="luz" hidden>
+        <div class="opciones">
+          <button data-accion="normal">Desactivado</button><button data-accion="tenue">Tenue</button>
+          <button data-accion="calida">Cálido</button><button data-accion="minima">Luz mínima</button>
+        </div>
+        <button class="ancho" data-accion="videos">Aplicar también a videos <span id="aplicado"></span></button>
+        <p>Ajusta la imagen de Tezcatl. La potencia del proyector se controla aparte.</p>
+      </div>
+      <div id="tiempo" hidden>
+        <p id="temporizado"></p><div class="opciones" id="plazos"></div>
+        <p>Para apagar el P64 y evitar que siga calentando, activa también su temporizador en Otros ajustes → Timing Switcher.</p>
+        <button class="ancho" data-accion="negro">Detener y oscurecer ahora</button>
+      </div>
+      <div id="preparar" hidden>
+        <p>Dedica 3 minutos a ordenar la habitación, 5 a preparar lo de mañana y 2 a descansar en silencio.</p>
+        <p>Al terminar, la imagen queda en negro. Programa el apagado del P64 con su control.</p>
+        <button data-accion="rutina" class="primario ancho">Iniciar rutina de 10 min</button>
+      </div>
+      <div id="alfred" hidden><div id="avisos">Consultando a Alfred…</div></div>
+      <div id="vinculo" hidden>
+        <div id="vincular"><p>En la red de casa, abre en Safari</p><strong id="url"></strong>
+          <p>Escribe este código de un solo uso antes de 3 minutos.</p><strong id="codigo"></strong>
+          <button data-accion="nuevo" class="ancho">Generar otro código</button>
+        </div>
+        <div id="conectado" hidden><p>El iPhone está vinculado a esta pantalla. El vínculo dura hasta 12 horas.</p>
+          <button data-accion="desvincular" class="ancho">Desvincular iPhone</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div id="mensaje" role="status" hidden></div>
+</div>
+<button id="negro" data-accion="inicio" aria-label="Volver a Habitación" hidden></button>
+<script src="/t/alfred.js"></script>
+<script src="/t/nucleo.js"></script>
+<script src="/t/habitacion/comun.js"></script>
+<script src="/t/habitacion/paisaje.js"></script>
+<script src="/t/habitacion/pantalla.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+/* Capa de Tezcatl sobre Cimarrón (se inyecta dentro del iframe). No cambia nada fuera de Tezcatl.
+   tz-compacto: el iframe está oculto detrás de la cocina; solo se ven los diálogos si se abren.
+   tz-completo: Cimarrón entero, para la biblioteca o la configuración. */
+html.tz-compacto body > *:not(dialog) { visibility: hidden; }
+html.tz-compacto dialog.cabina-espejo { visibility: hidden !important; }
+/* Solo se ve el diálogo que Tezcatl marcó (data-tz-ver): el que el usuario pidió con un control. */
+html.tz-compacto dialog[open]:not([data-tz-ver]) { visibility: hidden !important; }
+html.tz-compacto dialog[open][data-tz-ver] { visibility: visible; max-height: 94vh !important; }
+html.tz-compacto dialog::backdrop { background: #000d; }

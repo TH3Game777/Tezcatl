@@ -1,0 +1,11 @@
+node_modules/
+**/data/
+**/datos/
+**/tmp/
+**/.env*
+**/*.log
+**/tezcatl.config.json
+**/*.token
+**/*.pem
+**/*.key
+**/privado/

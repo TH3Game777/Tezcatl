@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cimarrón ligero</title>
+<style>
+*{box-sizing:border-box}body{font:18px system-ui,sans-serif;background:#10151c;color:#f4f5f6;margin:0}main{max-width:900px;margin:auto;padding:20px}h1{font-size:1.5em;margin:0 0 10px}p{color:#c3ced9;line-height:1.4}button,input{font:inherit;border-radius:8px;border:1px solid #5b7185;padding:12px;background:#1b2937;color:white}button{cursor:pointer}button:focus,input:focus{outline:3px solid #f6c861;outline-offset:2px}form{display:flex;gap:8px}input{min-width:0;flex:1}#resultados button{display:block;width:100%;text-align:left;margin:8px 0}small{display:block;color:#bac9d8;margin-top:4px}.controles{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}audio{width:100%;margin-top:10px}#estado{min-height:1.5em}a{color:#8bc9ff}
+</style></head><body><main>
+<h1>🎵 Cimarrón ligero</h1>
+<p>Reproducción local en este dispositivo. Esta primera versión todavía no participa en multisala.</p>
+<p id="estado" role="status">Comprobando sesión…</p>
+<form id="buscar"><input id="consulta" type="search" placeholder="Buscar canciones" aria-label="Buscar canciones" required><button>Buscar</button></form>
+<section aria-label="Reproducción"><h2 id="pista">Elige una canción</h2><div class="controles"><button id="anterior" type="button">⏮ Anterior</button><button id="pausa" type="button">▶ Reproducir</button><button id="siguiente" type="button">⏭ Siguiente</button></div><audio id="audio" controls preload="none"></audio></section>
+<h2>Resultados</h2><div id="resultados"></div><button id="mas" hidden type="button">Más resultados</button>
+<p>Si no hay sesión, abre Cimarrón completo en este mismo dispositivo, conéctate y selecciona «Mantener sesión»; después vuelve aquí.</p>
+</main><script src="/t/cimarron-ligero.js?v=1"></script></body></html>

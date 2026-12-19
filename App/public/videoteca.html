@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videoteca · Tezcatl</title>
+<link rel="stylesheet" href="/t/nucleo.css?v=1">
+<link rel="stylesheet" href="/t/videoteca.css?v=4">
+<style> html, body { height: 100%; margin: 0; background: #08090c; } #vt { height: 100%; } </style>
+</head>
+<body>
+  <!-- Página lista para abrir en la capa (iframe) de cualquier vista: /t/videoteca.html?pantalla=comedor -->
+  <div id="vt"></div>
+<script src="/t/nucleo.js?v=1"></script>
+<script src="/t/videoteca.js?v=4"></script>
+<script>
+  TezcatlVideoteca.montar(document.getElementById('vt'), { pantalla: new URLSearchParams(location.search).get('pantalla') || '' });
+</script>
+</body>
+</html>

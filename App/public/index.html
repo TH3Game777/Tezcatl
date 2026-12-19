@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="application-name" content="Tezcatl">
+<title>Tezcatl</title>
+<link rel="stylesheet" href="/t/nucleo.css?v=1">
+<style>
+  body { overflow: auto; padding: 4vh 5vw; }
+  h1 { font-family: var(--comic); letter-spacing: .08em; color: var(--oro); font-size: 7vh; margin: 0; }
+  .sub { color: var(--suave); margin: .3em 0 3vh; font-size: 2.4vh; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 3vh; }
+  a.p { display: block; padding: 22px; border-radius: var(--radio); background: var(--panel); border: 2px solid var(--borde); text-decoration: none; color: inherit; }
+  a.p:focus { border-color: var(--oro); outline: none; }
+  a.p b { font-size: 2.8vh; display: block; } a.p span { color: var(--suave); }
+  a.p.pronto { opacity: .5; }
+  .top { display: flex; gap: 4vw; align-items: center; flex-wrap: wrap; }
+  .vinetas { flex: 1; min-width: 300px; max-width: 640px; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div><h1>Tezcatl</h1><p class="sub">El espejo de la casa. <span class="reloj" data-reloj></span> · <span data-fecha></span></p></div>
+    <div class="vinetas" id="vinetas"></div>
+  </div>
+  <div class="grid">
+    <a class="p" data-foco href="/cocina"><b>🍳 Cocina</b><span>Echo Show · música, tareas y Alfred</span></a>
+    <a class="p" data-foco href="/comedor"><b>🍽️ Comedor</b><span>Tablet · accesos, rutinas y Alfred</span></a>
+    <a class="p" data-foco href="/sala"><b>🌄 Sala</b><span>TV · fotos, Cimarrón y YouTube</span></a>
+    <a class="p" data-foco href="/tvhabitacion"><b><img src="/t/habitacion/icon.svg" alt="" style="height:1.3em;vertical-align:middle"> TVHabitacion</b><span>Proyector · cine, música, juegos y ventana</span></a>
+    <a class="p" data-foco href="/tvgym"><b><img src="/tvgym/icon.svg" alt="" style="height:1.3em;vertical-align:middle"> Gimnasio</b><span>Fire TV · entrenamiento y música</span></a>
+    <a class="p pronto" data-foco href="/tvsnes"><b>🎮 TVSnes</b><span>Samsung · fase 3</span></a>
+    <a class="p pronto" data-foco href="/tvviejo"><b>📺 TV viejo</b><span>Sony Wega + Claro · fase 4</span></a>
+  </div>
+<script src="/t/alfred.js?v=1"></script>
+<script src="/t/nucleo.js?v=1"></script>
+<script>Tezcatl.iniciar({ pantalla: '', vinetas: document.getElementById('vinetas'), maxVinetas: 1 });</script>
+</body>
+</html>

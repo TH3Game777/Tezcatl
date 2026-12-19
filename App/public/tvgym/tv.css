@@ -1,0 +1,938 @@
+/* TVGym · pantalla del gimnasio (Fire TV, 1920×1080, se ve a ~2,5 m).
+   Izquierda (50 %): Ocelotl, con su identidad (negro azulado, cian).
+   Derecha: Cimarrón con la suya (verde oscuro, aqua): arriba video/letra (30 % de la pantalla), abajo controles (20 %). */
+:root {
+  /* Números con la tipografía de Cimarrón (pedido 2026-11-24) */
+  --num: 'Cimarron LCD', ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+  /* Ocelotl */
+  --bg: #05080c;
+  --panel: #0e141b;
+  --panel2: #16212b;
+  --line: #263747;
+  --txt: #f1f8fb;
+  --muted: #92aaba;
+  --accent: #7bcaff;
+  --accent2: #46d8d0;
+  --warn: #f3c879;
+  /* Cimarrón */
+  --c-bg: #101512;
+  --c-aqua: #73e1dc;
+  /* Reparto: columna izquierda para el entrenamiento */
+  --training-w: 50vw;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--txt);
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif; /* la de Cimarrón */
+  font-size: 2.2vh;
+}
+[hidden] {
+  display: none !important;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.tv {
+  display: grid;
+  grid-template-columns: var(--training-w) calc(100vw - var(--training-w));
+  height: 100vh;
+}
+
+/* ---------------- Zona entrenamiento ---------------- */
+.zone-training {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  padding: 2.4vh 2vw 1.6vh;
+  background: radial-gradient(ellipse at 20% 0, #10202b 0, var(--bg) 60%);
+  border-right: 0.4vh solid var(--line);
+}
+.tr-head {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.4vw;
+  padding-bottom: 1.6vh;
+  border-bottom: 0.2vh solid var(--line);
+}
+.tr-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6vw;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  font-size: 1.7vh;
+  color: var(--accent);
+}
+.tr-brand img {
+  width: 4vh;
+  height: 4vh;
+  border-radius: 1vh;
+}
+.tr-title {
+  font-size: 3.2vh;
+  font-weight: 750;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tr-clock {
+  font-size: 4.4vh;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--num);
+  color: var(--accent2);
+}
+.tr-body {
+  min-height: 0;
+  padding: 2vh 0 0;
+  overflow: hidden;
+}
+.tr-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1vw;
+  padding-top: 1.2vh;
+  border-top: 0.2vh solid var(--line);
+  font-size: 1.7vh;
+  color: var(--muted);
+}
+.tr-link.ok::before,
+.tr-link.bad::before {
+  content: '';
+  display: inline-block;
+  width: 1.1vh;
+  height: 1.1vh;
+  margin-right: 0.6vw;
+  border-radius: 50%;
+  background: var(--accent2);
+  vertical-align: middle;
+}
+.tr-link.bad::before {
+  background: #f28d82;
+}
+
+/* --- Fuerza --- */
+.st {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20vw;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 1.6vh 1.6vw;
+  height: 100%;
+}
+.st-progress {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  font-size: 2vh;
+  color: var(--muted);
+}
+.st-progress .bar {
+  flex: 1;
+  height: 1.1vh;
+  border-radius: 1vh;
+  background: var(--panel2);
+  overflow: hidden;
+}
+.st-progress .bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width 0.4s;
+}
+.st-card {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 2.2vh 1.6vw;
+  border: 0.2vh solid #315063;
+  border-radius: 2vh;
+  background: linear-gradient(120deg, #102432, #10292d);
+  overflow: hidden;
+}
+.st-tags {
+  display: flex;
+  gap: 0.6vw;
+  margin-bottom: 0.8vh;
+  font-size: 1.6vh;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.st-tags span {
+  padding: 0.3vh 0.7vw;
+  border-radius: 1vh;
+  background: #071119;
+  color: var(--accent);
+}
+.st-tags .ss {
+  background: var(--accent2);
+  color: #061117;
+}
+.st-name {
+  font-size: 5.4vh;
+  font-weight: 800;
+  line-height: 1.08;
+  margin: 0 0 0.6vh;
+}
+.st-muscles {
+  font-size: 2.1vh;
+  color: var(--muted);
+  margin-bottom: 1.6vh;
+}
+.st-muscles b {
+  color: var(--accent);
+  font-weight: 700;
+}
+.st-sets {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--num);
+}
+.st-sets th {
+  text-align: left;
+  font-size: 1.6vh;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0 0.6vw 0.6vh;
+}
+.st-sets td {
+  font-size: 3.4vh;
+  font-weight: 700;
+  padding: 0.7vh 0.6vw;
+  border-top: 0.15vh solid #1f3442;
+}
+.st-sets td.n {
+  width: 4vw;
+  color: var(--muted);
+  font-size: 2.4vh;
+}
+.st-sets td.ok {
+  width: 4vw;
+  text-align: center;
+  color: var(--accent2);
+}
+.st-sets tr.done td {
+  color: #6f8a99;
+}
+.st-sets tr.done td.ok {
+  color: var(--accent2);
+}
+.st-sets tr.next td {
+  background: #16384a;
+  color: #fff;
+}
+.st-sets tr.next td:first-child {
+  border-radius: 1vh 0 0 1vh;
+  box-shadow: inset 0.5vw 0 0 var(--accent);
+}
+.st-sets tr.next td:last-child {
+  border-radius: 0 1vh 1vh 0;
+}
+.st-sets tr.warm td.n::after {
+  content: ' C';
+  color: var(--warn);
+  font-size: 1.6vh;
+}
+.st-sets .more td {
+  font-size: 1.8vh;
+  color: var(--muted);
+}
+.st-note {
+  margin-top: auto;
+  padding-top: 1.2vh;
+  font-size: 1.9vh;
+  color: #b9cfdb;
+  font-style: italic;
+}
+.st-map {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4vw;
+  align-content: start;
+  min-height: 0;
+}
+.st-map .side {
+  position: relative;
+  height: 36vh;
+  margin: 0;
+}
+.st-map .side .workout-anatomy-figure {
+  height: 100%;
+  width: auto;
+  margin: 0 auto;
+}
+.st-map figcaption {
+  text-align: center;
+  font-size: 1.4vh;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.st-next {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  min-width: 0;
+  font-size: 2.2vh;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.st-next b {
+  color: var(--txt);
+}
+.st-next .chip {
+  padding: 0.6vh 0.9vw;
+  border: 0.15vh solid var(--line);
+  border-radius: 1.2vh;
+  background: var(--panel);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.st-next .chip.first {
+  border-color: var(--accent);
+  color: var(--txt);
+}
+
+/* Mapa muscular de Academy (copiado de Ocelotl/workout.css; dibujo y colores iguales) */
+.workout-anatomy-figure {
+  position: relative;
+  display: block;
+  overflow: visible;
+}
+.workout-anatomy-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.workout-anatomy-photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.workout-anatomy-overlay svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: visible;
+}
+.academy-body-model .academy-model-region polygon {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 0;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.academy-body-model .academy-model-region.history-muscle-region.active {
+  mix-blend-mode: color;
+  opacity: var(--history-muscle-level, 1);
+}
+.academy-body-model .academy-model-region.history-muscle-region.active polygon {
+  fill: #168de8;
+  stroke: #51baff;
+  stroke-width: 1.4;
+}
+.academy-body-model .academy-model-region.coach-muscle-indirect.active polygon {
+  fill: #8bd3ff;
+  stroke: #b3e7ff;
+  stroke-width: 1.8;
+  stroke-dasharray: 5 3;
+}
+.academy-body-model .academy-joint-marker {
+  display: none;
+}
+
+/* --- Descanso (encima del entrenamiento) --- */
+.rest {
+  position: absolute;
+  inset: 9vh 2vw 6vh;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2vh;
+  border-radius: 3vh;
+  background: #05080c;
+  contain: layout paint;
+  border: 0.3vh solid #315063;
+}
+.rest-kicker {
+  font-size: 3vh;
+  font-weight: 800;
+  letter-spacing: 0.4em;
+  color: var(--accent);
+}
+.rest-ring {
+  position: relative;
+  width: 52vh;
+  height: 52vh;
+}
+.rest-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.rest-track {
+  fill: none;
+  stroke: var(--panel2);
+  stroke-width: 6;
+}
+.rest-bar {
+  fill: none;
+  stroke: var(--accent2);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 282.74;
+}
+.rest-time {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 16vh;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--num);
+}
+.rest.ending .rest-time {
+  color: var(--warn);
+}
+.rest.paused .rest-time {
+  color: var(--muted);
+}
+.rest.done .rest-time {
+  color: var(--accent2);
+}
+.rest-after {
+  max-width: 90%;
+  text-align: center;
+  font-size: 3vh;
+  color: var(--muted);
+}
+.rest-after b {
+  color: var(--txt);
+}
+@keyframes pulse {
+  to {
+    transform: scale(1.06);
+  }
+}
+
+/* --- Running --- */
+.run {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1.8vh 1.4vw;
+  height: 100%;
+}
+.run-box {
+  min-width: 0;
+  padding: 2vh 1.4vw;
+  border: 0.2vh solid var(--line);
+  border-radius: 2vh;
+  background: var(--panel);
+  overflow: hidden;
+}
+.run-box h3 {
+  margin: 0 0 1.2vh;
+  font-size: 1.7vh;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.run-hero {
+  grid-column: 1 / -1;
+  background: linear-gradient(140deg, #142b38, #10252a);
+  border-color: #334d59;
+}
+.run-hero .phase {
+  font-size: 2.2vh;
+  color: var(--muted);
+}
+.run-hero .big {
+  font-size: 9vh;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--num);
+  color: var(--accent2);
+  line-height: 1.1;
+}
+.run-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1vw;
+  margin-top: 1vh;
+}
+.run-stats div {
+  font-size: 1.6vh;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.run-stats b {
+  display: block;
+  font-size: 3.4vh;
+  color: var(--txt);
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--num);
+}
+.run-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 2.6vh;
+}
+.run-list li {
+  padding: 0.8vh 0;
+  border-top: 0.15vh solid #1f3442;
+}
+.run-list li.done {
+  color: #6f8a99;
+  text-decoration: line-through;
+}
+.run-list li.done::before {
+  content: '✓ ';
+  color: var(--accent2);
+  text-decoration: none;
+}
+.run-empty {
+  font-size: 2vh;
+  color: var(--muted);
+}
+
+/* --- En espera --- */
+.idle {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2vh;
+  text-align: center;
+  color: var(--muted);
+}
+.idle img {
+  width: 16vh;
+  height: 16vh;
+  border-radius: 4vh;
+  opacity: 0.9;
+}
+.idle strong {
+  font-size: 4.4vh;
+  color: var(--txt);
+}
+.idle p {
+  font-size: 2.4vh;
+  margin: 0;
+}
+
+/* ---------------- Zona música (Cimarrón) ---------------- */
+.zone-music {
+  position: relative;
+  min-width: 0;
+  background: var(--c-bg);
+}
+.zone-music iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--c-bg);
+}
+.tv.library .zone-training {
+  display: none;
+}
+.tv.library {
+  grid-template-columns: 100vw;
+}
+.music-hint {
+  position: absolute;
+  inset: auto 2vw 42vh 2vw;
+  padding: 1.6vh 1.4vw;
+  border-radius: 1.6vh;
+  background: #000c;
+  color: var(--txt);
+  font-size: 2vh;
+  text-align: center;
+}
+
+/* ---------------- Botones de la TV ---------------- */
+.tv-tools {
+  position: fixed;
+  right: 1.2vw;
+  top: 1.2vh;
+  z-index: 20;
+  display: flex;
+  gap: 0.6vw;
+  opacity: 0.35;
+  transition: opacity 0.2s;
+}
+.tv-tools:focus-within,
+.tv-tools:hover,
+.tv.library ~ .tv-tools {
+  opacity: 1;
+}
+.tv-tools button {
+  padding: 0.8vh 1vw;
+  border: 0.2vh solid #29352c;
+  border-radius: 1.2vh;
+  background: #171e19e6;
+  font-size: 1.7vh;
+  cursor: pointer;
+}
+.tv-tools button:focus-visible,
+.tv-tools button:focus {
+  outline: 0.4vh solid var(--c-aqua);
+}
+.unlock {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 8, 12, 0.86);
+  text-align: center;
+}
+.unlock strong {
+  font-size: 7vh;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+}
+.unlock p {
+  font-size: 3vh;
+  color: var(--txt);
+}
+.unlock small {
+  font-size: 2vh;
+  color: var(--muted);
+}
+
+/* Mientras se ve el descanso, el panel de debajo (con el mapa muscular y sus mezclas de color) no se pinta:
+   así el Fire TV no repinta capas caras y el video de Cimarrón no se entrecorta. */
+.tv.resting .tr-body {
+  visibility: hidden;
+}
+
+/* ---------- Fuerza v2 (24 nov 2026): reparto sin espacios muertos ---------- */
+.st2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'head head' 'left right';
+  gap: 1.6vh 1.4vw;
+  height: 100%;
+}
+.st2-head {
+  grid-area: head;
+  min-width: 0;
+}
+.st2-head .st-tags {
+  align-items: center;
+}
+.st2-count {
+  margin-left: auto;
+  background: none !important;
+  color: var(--muted) !important;
+  letter-spacing: 0.04em !important;
+}
+.st2-name {
+  margin: 0.4vh 0 0.4vh;
+  font-size: 5.6vh;
+  font-weight: 800;
+  line-height: 1.05;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.st2-head .st-muscles {
+  margin-bottom: 1vh;
+}
+.st2-head .bar {
+  height: 0.9vh;
+  border-radius: 1vh;
+  background: var(--panel2);
+  overflow: hidden;
+}
+.st2-head .bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+.st2-left {
+  grid-area: left;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4vh;
+}
+.st2-demo {
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 2vh;
+  overflow: hidden;
+  background: #000;
+  border: 0.2vh solid #315063;
+}
+.st2-demo video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #fff;
+}
+.st2-left .st-sets {
+  flex: 0 0 auto;
+  border-radius: 1.6vh;
+  background: linear-gradient(120deg, #102432, #10292d);
+}
+.st2-left .st-sets td {
+  font-size: 3.2vh;
+  padding: 0.5vh 0.8vw;
+}
+.st2-left .st-sets th {
+  padding: 0.8vh 0.8vw 0.4vh;
+}
+.st2.no-demo .st2-left .st-sets {
+  flex: 1 1 auto;
+}
+.st2.no-demo .st2-left .st-sets td {
+  font-size: 4.4vh;
+  padding: 1.2vh 0.8vw;
+}
+.st2-left .st-note {
+  margin: 0;
+  padding: 0;
+}
+.st2-right {
+  grid-area: right;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4vh;
+}
+.st2-map {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.6vw;
+  padding: 1.2vh 0.6vw 0.6vh;
+  border: 0.2vh solid var(--line);
+  border-radius: 2vh;
+  background: radial-gradient(ellipse at 50% 30%, #12212c 0, var(--panel) 70%);
+}
+.st2-map .side {
+  height: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.st2-map .side .workout-anatomy-figure {
+  height: calc(100% - 2.6vh);
+  width: auto;
+}
+.st2-map figcaption {
+  font-size: 1.4vh;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 0.6vh;
+}
+.st2-next {
+  flex: 0 0 auto;
+  padding: 1.2vh 1vw;
+  border: 0.2vh solid var(--line);
+  border-radius: 2vh;
+  background: var(--panel);
+}
+.st2-next h3 {
+  margin: 0 0 0.8vh;
+  font-size: 1.6vh;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.st2-next ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.st2-next li {
+  display: grid;
+  grid-template-columns: 2.4vw minmax(0, 1fr) auto;
+  gap: 0.6vw;
+  align-items: baseline;
+  padding: 0.5vh 0;
+  border-top: 0.15vh solid #1f3442;
+  font-size: 2.3vh;
+  color: var(--muted);
+}
+.st2-next li:first-child {
+  border-top: 0;
+}
+.st2-next li.first {
+  color: var(--txt);
+  font-weight: 700;
+}
+.up-n {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  font-family: var(--num);
+}
+.up-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.up-sets {
+  font-size: 1.8vh;
+}
+.st2-next p {
+  margin: 0;
+  font-size: 2.2vh;
+  color: var(--muted);
+}
+.st2-demo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+}
+
+/* ---- Ajustes 2026-11-24: reloj de 24 h, sin «en vivo» ni báscula ---- */
+.tr-wall {
+  font-family: var(--num);
+  font-size: 4.4vh;
+  color: var(--txt);
+  padding-right: 1.2vw;
+  border-right: 0.2vh solid var(--line);
+}
+.tr-foot {
+  border-top: 0;
+  padding-top: 0;
+}
+.tr-foot .tr-link.ok {
+  display: none;
+}
+.rest-time {
+  font-family: var(--num);
+}
+
+/* Navegación con el control (tv-nav.js): foco visible y grande, estilo app de TV. */
+.tvnav-focus {
+  outline: 0.5vh solid var(--c-aqua) !important;
+  outline-offset: 0.3vh;
+  box-shadow: 0 0 0 1vh rgba(115, 225, 220, 0.22) !important;
+  transform: scale(1.06);
+  transition: transform 0.12s;
+}
+.tv-tools:has(.tvnav-focus) {
+  opacity: 1;
+}
+.tv-tools button {
+  padding: 1vh 1.4vw;
+  font-size: 2vh;
+}
+/* El aviso de Cimarrón va arriba, dentro del video, sin tapar los controles. */
+.music-hint {
+  inset: 2vh 2vw auto 2vw;
+}
+
+/* Próximos ejercicios en la franja libre bajo los controles de Cimarrón (26 nov 2026).
+   El video/letra mide min(28,125vw, 70vh) de alto (16:9 de la columna) y los controles 24vh. */
+.up-next {
+  position: absolute;
+  left: 1.2vw;
+  right: 1.2vw;
+  top: calc(min(28.125vw, 70vh) + 24vh + 1vh);
+  bottom: 1.2vh;
+  z-index: 3;
+  overflow: hidden;
+}
+.tv.library .up-next {
+  display: none;
+}
+.up-next li {
+  font-size: 2.4vh;
+}
+.up-next li {
+  font-size: 2.2vh;
+  padding: 0.35vh 0;
+}
+.music-hint {
+  top: 7vh;
+}
+/* Cronómetro / cuenta regresiva de la serie en marcha (lo calcula la TV). */
+.live-clock {
+  color: var(--accent2);
+  font-variant-numeric: tabular-nums;
+}
+.live-clock.down {
+  color: var(--warn);
+}
+
+/* Resumen al terminar la rutina */
+.resumen { padding: 2vh 1vw; overflow: auto; height: 100%; box-sizing: border-box; }
+.resumen h2 { margin: 0 0 1vh; font-size: 3.4vh; }
+.resumen-datos { display: flex; gap: 2vw; flex-wrap: wrap; font-size: 2.6vh; margin: 0 0 1.6vh; }
+.resumen .st-sets td:first-child { text-align: left; }
+/* Hasta que Cimarrón tenga la capa de TVGym, no se muestra (evita ver su interfaz completa al recargar). */
+.zone-music iframe:not(.listo) { visibility: hidden; }
+
+/* Entrada desde el selector o directamente desde Silk. */
+.unlock {
+  background: radial-gradient(ellipse at 15% 100%, #10344a, transparent 58%),
+              radial-gradient(ellipse at 95% 10%, #0b3734, transparent 54%), #050b12;
+}
+.gym-mark { width: 14vh; height: 14vh; }
+.gym-brand { margin: 3vh 0 1vh; font-size: 2vh; font-weight: 700; letter-spacing: .38em; color: var(--accent2); }
+.unlock strong { font-size: 9vh; letter-spacing: -.045em; color: var(--txt); line-height: 1.1; }
+.unlock p { color: #b1c4d2; margin: 2vh 0 5vh; }
+#btnEmpezar { color: #061725; background: #88ddff; border: 0; padding: 1.6vh 3vh; font: 650 2.6vh 'Segoe UI',sans-serif; border-radius: 1.6vh; }
+#btnEmpezar:focus { outline: .35vh solid #f1f8fb; outline-offset: .7vh; }
+.tr-foot .tr-link.bad { color: #ffd482; }
+.zone-music.sin-musica { background: var(--c-bg); }
+.zone-music.sin-musica .music-hint { top: 36%; bottom: auto; }
+
+/* Las dos figuras deben caber dentro del panel incluso si hay una sola serie. */
+.st2-map .side { flex: 1 1 0; min-height: 0; justify-content: center; }
+.st2-map .side .workout-anatomy-figure { width: 100%; height: auto; max-height: calc(100% - 2.6vh); }
+.st2-left, .st2-right { min-width: 0; }
+.tv-tools { opacity: .8; }
+.tv-tools button { color: #d8e7ee; }
+
+.run-box:not(.run-hero) .run-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.4vh 1vw; }
+.run-box:not(.run-hero) .run-stats b { font-size: 2.9vh; }
+.st2.no-demo .st2-left .st-sets { flex: 0 1 auto; }

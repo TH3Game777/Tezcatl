@@ -1,0 +1,58 @@
+/* Tezcatl · estilo común de todas las pantallas. Oscuro, letra grande, alto contraste. */
+:root {
+  --fondo: #0d0f14;
+  --panel: #171a22;
+  --panel2: #20242f;
+  --texto: #f2efe6;
+  --suave: #a9adb8;
+  --oro: #f6c453;
+  --rojo: #e2554f;
+  --verde: #59c38a;
+  --azul: #5aa7e8;
+  --borde: #2c313e;
+  --radio: 18px;
+  --letra: 'Segoe UI', Roboto, system-ui, sans-serif;
+  --comic: Bangers, 'Comic Sans MS', Impact, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto); font-family: var(--letra); }
+body { overflow: hidden; -webkit-tap-highlight-color: transparent; user-select: none; }
+button { font: inherit; color: inherit; background: var(--panel2); border: 2px solid var(--borde); border-radius: 14px; padding: .6em 1em; cursor: pointer; }
+button:active { transform: scale(.97); }
+button.primario { background: var(--oro); color: #1b1b1b; border-color: var(--oro); font-weight: 700; }
+button.peligro { background: var(--rojo); border-color: var(--rojo); }
+:focus { outline: none; }
+.foco:focus, [data-foco]:focus { outline: 4px solid var(--oro); outline-offset: 3px; }
+.oculto { display: none !important; }
+.tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 18px; }
+.titulo { font-size: .85em; letter-spacing: .12em; text-transform: uppercase; color: var(--suave); margin: 0 0 .6em; }
+.reloj { font-variant-numeric: tabular-nums; font-weight: 300; line-height: 1; white-space: nowrap; }
+.fecha { color: var(--suave); }
+.fecha::first-letter { text-transform: uppercase; }
+[data-fecha] { display: inline-block; }
+
+/* Viñetas de Alfred */
+.vinetas { display: flex; flex-direction: column; gap: 14px; }
+.vineta { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center; background: #fffdf4; color: #1b1b1b;
+  border: 4px solid #1b1b1b; border-radius: 6px; padding: 10px; box-shadow: 6px 6px 0 #000; animation: entra .5s ease-out; }
+.vineta .alfred-retrato { width: 120px; height: auto; display: block; }
+.globo { position: relative; background: #fff; border: 3px solid #1b1b1b; border-radius: 22px; padding: 12px 16px; font-size: 1.05em; line-height: 1.35; }
+.globo::before { content: ''; position: absolute; left: -16px; top: 26px; border: 8px solid transparent; border-right: 14px solid #1b1b1b; }
+.globo::after { content: ''; position: absolute; left: -10px; top: 28px; border: 6px solid transparent; border-right: 11px solid #fff; }
+.globo .quien { font-family: var(--comic); letter-spacing: .06em; color: #8a5a00; font-size: .9em; display: block; margin-bottom: 2px; }
+.globo .acciones { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+.globo .acciones button { background: #1b1b1b; color: #fff; border-color: #1b1b1b; padding: .35em .9em; }
+.globo .acciones button.primario { background: var(--oro); color: #1b1b1b; }
+.vineta.tipo-solicitud { background: #fff3c9; }
+.vineta.tipo-recordatorio { background: #eaf4ff; }
+@keyframes entra { from { transform: translateY(10px) rotate(-1deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Modo de bajo consumo: pantalla negra con lo mínimo */
+.reposo-capa { position: fixed; inset: 0; background: #000; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; color: #6d6f75; }
+body.reposo .reposo-capa { display: flex; }
+.reposo-capa .reloj { font-size: 18vh; color: #8b8d93; }
+.reposo-capa .linea { margin-top: 2vh; font-size: 3.2vh; max-width: 80vw; text-align: center; }
+.reposo-capa .punto { display: inline-block; width: 1.4vh; height: 1.4vh; border-radius: 50%; background: var(--oro); margin-right: .6em; animation: late 2.4s infinite; }
+@keyframes late { 50% { opacity: .2; } }
+
+.aviso-red { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); background: var(--rojo); color: #fff; padding: 6px 14px; border-radius: 99px; font-size: .9em; z-index: 90; }

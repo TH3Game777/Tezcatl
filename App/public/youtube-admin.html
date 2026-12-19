@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07131d">
+<link rel="icon" href="/t/coleccion/favicon-32.png">
+<title>Tezcatl — Administrar videos</title>
+<link rel="stylesheet" href="/t/nucleo.css?v=1">
+<link rel="stylesheet" href="/t/youtube-tema.css?v=1">
+<link rel="stylesheet" href="/t/youtube-admin.css?v=2">
+</head>
+<body>
+  <div class="ytadm">
+    <header><img src="/t/coleccion/icon.svg" width="40" height="40" alt=""><div><small>Tezcatl · Solo en el PC</small><h1>Administrar videos</h1></div>
+      <a href="/t/youtube.html?pantalla=pc">Ver mi colección ↗</a></header>
+    <fieldset>
+      <legend>Cuenta de YouTube</legend>
+      <p id="conexion" role="status">Consultando permisos…</p>
+      <p>La edición permite valorar videos, crear listas privadas y guardar videos en tus listas. Google concede un permiso más amplio. Solo se realizan acciones que tú elijas en el PC o en pantallas vinculadas.</p>
+      <div class="acciones"><a class="boton" href="/t/api/youtube/conectar?editar=1">Autorizar edición</a>
+      <a href="/t/api/youtube/conectar">Solo lectura</a>
+      <button id="codigo" type="button">Generar código</button>
+      <button id="revocar" type="button">Desvincular pantallas</button></div>
+      <p id="par" role="status">Después de autorizar Google, genera un código y escríbelo en Preferencias en la otra pantalla. Cada vínculo dura hasta 90 días o hasta que vuelvas a autorizar la cuenta.</p>
+    </fieldset>
+    <form id="seleccion">
+      <fieldset>
+        <legend>Mi colección</legend>
+        <p>Estas reglas ordenan la portada de Tezcatl. Alfred puede editar la misma selección desde Orquesta. La exportación solo incluye los campos de esta sección.</p>
+        <label>Nombre personal de la colección<input name="nombre" type="text" maxlength="32" required></label>
+        <label>Canales favoritos · Un nombre exacto o identificador por línea<textarea name="favoritos" rows="2"></textarea></label>
+        <label>Intereses para «Para ti» · Uno por línea<textarea name="intereses" rows="2"></textarea></label>
+        <label>Excluir de la portada · Una palabra o frase por línea<textarea name="excluir" rows="2"></textarea></label>
+        <label>Filas temáticas · Una por línea, con el formato «Tema = palabra, otra palabra»<textarea name="temas" rows="5"></textarea></label>
+        <label>Duración mínima de los videos largos en minutos<input name="minutosLargos" type="number" min="1" max="360" required></label>
+        <label class="check"><input name="ocultarTerminados" type="checkbox"> Ocultar videos terminados en las novedades de la portada</label>
+        <div class="acciones"><button class="primario" id="aplicar" disabled>Guardar selección</button>
+        <button id="exportar" type="button" disabled>Exportar selección</button></div>
+        <p role="status" id="resultado"></p>
+      </fieldset>
+    </form>
+    <h2>Navegación y filtros</h2>
+    <p class="sub">Estos ajustes se aplican al recargar. Las pantallas abiertas revisan los cambios cada diez minutos.</p>
+    <form id="form">
+      <fieldset>
+        <legend>Pestañas visibles en todas las pantallas</legend>
+        <p>Elige primero las pestañas generales y luego ajusta las excepciones de cada pantalla.</p>
+        <div id="pestanas" class="chips"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Por pantalla (marca/desmarca cada pestaña)</legend>
+        <div id="porPantalla"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Contenido</legend>
+        <label>SafeSearch
+          <select name="safeSearch">
+            <option value="none">Sin filtro</option>
+            <option value="moderate">Moderado</option>
+            <option value="strict">Estricto</option>
+          </select>
+        </label>
+        <label>Región <input name="region" maxlength="2" placeholder="CO"></label>
+        <label>Idioma <input name="idioma" placeholder="es"></label>
+        <label>Duración mínima en Novedades (segundos; 0 = todo) <input name="novedadesMinimo" type="number" min="0" step="1"></label>
+        <label class="check"><input name="ocultarMusica" type="checkbox"> Ocultar la música en el historial</label>
+        <label class="check"><input name="ocultarNoEmbebible" type="checkbox"> Ocultar los videos «Ver en YouTube» (no incrustables)</label>
+        <label>Vista inicial<select name="inicio"><option value="">Mi colección</option><option value="novedades">Novedades</option><option value="historial">Historial</option><option value="suscripciones">Suscripciones</option><option value="listas">Listas</option><option value="buscar">Buscar</option></select></label>
+      </fieldset>
+      <fieldset>
+        <legend>Bloqueos</legend>
+        <label>Canales (ids <code>UC…</code>, uno por línea) <textarea name="canales" rows="4" placeholder="UC..."></textarea></label>
+        <label>Palabras (se ocultan los videos cuyo título o canal las contenga, una por línea) <textarea name="palabras" rows="4"></textarea></label>
+      </fieldset>
+      <button type="submit" class="primario">Guardar</button>
+      <span id="estado"></span>
+    </form>
+  </div>
+<script src="/t/nucleo.js?v=3"></script>
+<script src="/t/youtube-admin.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nesfliz · Tezcatl</title>
+<link rel="stylesheet" href="/t/nucleo.css?v=1">
+<link rel="stylesheet" href="/t/nesfliz.css?v=6">
+<style> html, body { height: 100%; margin: 0; background: #08090c; } #nesfliz { height: 100%; } </style>
+</head>
+<body>
+  <!-- Capa de video compartida para todas las pantallas: /t/nesfliz.html?pantalla=<vista> -->
+  <div id="nesfliz"></div>
+<!-- hls.js propio (12-12-2026): antes venía de jsdelivr y el TV de la sala, sin internet,
+     se quedaba sin reproductor HLS y el transcode daba «NotSupportedError». -->
+<script src="/t/hls.light.min.js?v=1"></script>
+<script src="/t/nucleo.js?v=1"></script>
+<script src="/t/nesfliz.js?v=17"></script>
+<script>
+  TezcatlNesfliz.montar(document.getElementById('nesfliz'), { pantalla: new URLSearchParams(location.search).get('pantalla') || '' });
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+main { margin:auto; width:min(100%,480px); font-size:15px; padding:max(22px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom)) }
+header { margin-bottom:24px }
+h1 { font-size:1.42em }
+.marca { gap:.7em }
+.marca img { width:44px; height:44px }
+#estado { font-size:13px; font-weight:600; color:var(--muted) }
+#estado.ok { color:var(--aqua) }
+#estado.error { color:var(--yellow) }
+section,form { margin:14px 0; padding:18px; background:var(--tarjeta); border-radius:var(--r-card); border:1px solid var(--line); box-shadow:var(--shadow) }
+p { margin-top:14px }
+label { display:block; margin:18px 0 8px; font-size:14px }
+input,select { font-size:17px; background:var(--field); padding:12px; border-color:var(--line-strong); width:100%; border-radius:var(--r-field) }
+input { font-size:26px; text-align:center; letter-spacing:.2em }
+button { min-height:48px; font-size:15px; padding:.55em; gap:.4em }
+button:disabled { opacity:.45 }
+button:focus:not(:focus-visible) { outline:none }
+button:active { background:var(--panel-3); border-color:var(--aqua) }
+.mandos,.pares,.cruz { display:grid; gap:10px }
+.mandos { grid-auto-flow:column; grid-auto-columns:1fr }
+.pares { margin-top:14px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.cruz { margin:16px auto 0; grid-template-columns:repeat(3,1fr); max-width:268px }
+.cruz button { min-height:59px; border-radius:var(--r-box); font-size:18px }
+.cruz button:first-child,.cruz button:last-child { grid-column:2 }
+.cruz button:nth-child(2) { grid-column:1 }
+#mensaje { width:min(90%,420px) }
+summary { cursor:pointer; color:var(--blue); padding:.75em }
+@media(max-width:370px) { section { padding:12px } .pares button { font-size:13px } }

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="application-name" content="Tezcatl">
+<title>Tezcatl · Sala</title>
+<link rel="stylesheet" href="/t/nucleo.css?v=1">
+<style>
+  .foto { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: #000 center / cover no-repeat; opacity: 0; transition: opacity 2.5s ease; pointer-events: none; }
+  .foto.vis { opacity: 1; }
+  .velo { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(transparent 55%, #000a); pointer-events: none; }
+  .hora { position: fixed; left: 4vw; bottom: 5vh; text-shadow: 0 2px 12px #000; }
+  .hora .reloj { font-size: 13vh; }
+  .hora .fecha { font-size: 3.4vh; color: #e6e2d8; }
+  .credito { position: fixed; right: 2vw; bottom: 1.5vh; font-size: 1.5vh; color: #ddd9; max-width: 40vw; text-align: right; }
+  .vinetas { position: fixed; right: 3vw; bottom: 6vh; width: 34vw; font-size: 2.3vh; }
+  .pista { position: fixed; top: 3vh; right: 3vw; font-size: 1.9vh; color: #fffa; text-shadow: 0 1px 6px #000; }
+  .menu { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(8,15,24,.84); display: none; padding: 4vh 4vw; z-index: 20; }
+  body.vista-menu .menu { display: flex; }
+  .inicio-actividades { width: 21vw; flex: 0 0 21vw; min-height: 0; display: flex; flex-direction: column; margin-right: 2vw; }
+  .inicio-acciones { flex: 1; min-width: 0; overflow: auto; padding: .5vh .5vw; }
+  .inicio-grupo { font-size:2.3vh; color:#c2d1da; margin:1vh 0; }
+  .inicio-botones { display:flex; flex-wrap:wrap; margin-right:-1.5vw; }
+  .menu button { min-height:9vh; font-size:2.6vh; text-align:left; background:#263746; border:2px solid #536777; }
+  .inicio-botones button { display:flex; align-items:center; width:auto; padding:.5em .8em; margin: .6vh 1.5vw .6vh 0; white-space:nowrap; }
+  .menu button i { font-style:normal; font-size:4vh; margin-right:.6vw; }
+  .panel-ligero { padding:2vh 4vw; overflow:auto; font-size:2.8vh; }
+  .panel-ligero button { margin:.8vh .5vw .8vh 0; }
+  .resumen-inicio { font-size:2.2vh; color:#e0e8ea; margin:1vh 0 0; }
+  .seguimiento-lista { display:flex; flex-direction:column; overflow-y:auto; padding:4px; }
+  .menu .seguimiento-lista button { flex:none; width:100%; min-height:5.7vh; font-size:2vh; padding:.35em .65em; margin-bottom:.7vh; }
+  .seguimiento-lista .hecha { color:#a6d8ba; border-color:#52876a; }
+  #esperaSeguimiento { display:none; position:fixed; z-index:10; top:6vh; right:4vw; width:31vw; max-height:55vh; overflow:hidden; padding:2vh 2vw; color:#fff; background:rgba(8,15,24,.66); border-radius:16px; font-size:2.1vh; text-shadow:0 1px 4px #000; }
+  #esperaSeguimiento h2 { margin:0 0 1vh; font-size:2.5vh; }
+  #esperaSeguimiento p { margin:.6vh 0; }
+  body.espera #esperaSeguimiento { display:block; }
+  body.espera.vista-menu .menu { display:none; }
+  body.espera .pista { display:none; }
+  body.espera .vinetas { z-index:11; }
+  .pantalla { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: var(--fondo); z-index: 30; display: none; flex-direction: column; }
+  body.vista-musica #musica, body.vista-seguimiento #seguimiento, body.vista-youtube #youtube, body.vista-nesfliz #nesfliz { display: flex; }
+  .pantalla .barra { display: flex; align-items: center; gap: 2vw; padding: 2vh 3vw; font-size: 2.6vh; }
+  .pantalla .barra b { flex: 1; }
+  #youtube iframe, #nesfliz iframe { flex: 1; border: 0; width: 100%; }
+  body.nesfliz-video #nesfliz .barra { display: none; }
+  #musica iframe { flex: 1; border: 0; width: 100%; }
+</style>
+</head>
+<body>
+  <div class="foto" id="f0"></div><div class="foto" id="f1"></div><div class="velo"></div>
+  <div class="hora"><div class="reloj" data-reloj></div><div class="fecha" data-fecha></div></div>
+  <div class="credito" id="credito"></div>
+  <div class="pista">OK: menú</div>
+  <div class="vinetas" id="vinetas"></div>
+  <aside id="esperaSeguimiento"><h2>Seguimiento de hoy</h2><div id="esperaLista">Cargando…</div></aside>
+
+  <div class="menu" id="menu">
+    <div class="inicio-actividades">
+      <p class="inicio-grupo">Seguimiento de hoy · Quipu</p>
+      <div class="seguimiento-lista" id="listaSeguimiento">Cargando…</div>
+      <p class="resumen-inicio" id="seguimientoAviso"></p>
+    </div>
+    <div class="inicio-acciones">
+      <div class="inicio-grupo">Música y entretenimiento</div>
+      <div class="inicio-botones">
+        <button data-foco data-ir="musica"><i>🎵</i>Cimarrón</button>
+        <button data-foco data-ir="youtube"><i><img src="/t/coleccion/icon.svg" alt="" style="height:1em;vertical-align:middle"></i><span data-coleccion-video>You(my)Tube</span></button>
+        <button data-foco data-ir="nesfliz"><i>🎥</i>Nesfliz</button>
+      </div>
+      <div class="inicio-grupo">Mi casa y televisor</div>
+      <div class="inicio-botones">
+        <button data-foco data-weed><i>✦</i>Registrar encendido</button>
+        <button data-foco data-tv-grupo="apps"><i>▦</i>Aplicaciones</button>
+        <button data-foco data-tv-grupo="entradas"><i>▣</i>Entradas del TV</button>
+      </div>
+      <p class="resumen-inicio" id="resumenSala"></p>
+    </div>
+  </div>
+  <section class="pantalla" id="musica">
+    <div class="barra"><b>Cimarrón</b><button data-foco data-ir="menu">⌂ Inicio</button></div>
+    <iframe id="musicaFrame" title="Cimarrón" allow="autoplay; fullscreen"></iframe>
+  </section>
+  <section class="pantalla" id="youtube">
+    <div class="barra"><b data-coleccion-video>You(my)Tube</b><button data-foco data-ir="menu">⌂ Inicio</button></div>
+    <iframe id="yt" title="YouTube" allow="autoplay; fullscreen"></iframe>
+  </section>
+  <section class="pantalla" id="nesfliz">
+    <div class="barra"><b>Nesfliz</b><button data-foco data-ir="menu">⌂ Inicio</button></div>
+    <iframe id="nesflizFrame" title="Nesfliz" allow="autoplay; fullscreen" allowfullscreen></iframe>
+  </section>
+<script src="/t/alfred.js?v=1"></script>
+<script src="/t/nucleo.js?v=1"></script>
+<script>
+(function () {
+  var T = Tezcatl, $ = T.$, vista = 'menu';
+  document.body.classList.add('vista-menu');
+  function ir(v) {
+    var antes = vista;
+    vista = v;
+    document.body.className = document.body.className.replace(/\bvista-\S+/g, '').trim();
+    if (v !== 'fotos') document.body.classList.add('vista-' + v);
+    // Cimarrón (el mismo reproductor de las demás pantallas) se carga la primera vez y sigue sonando al volver al inicio.
+    if (v === 'musica') { var mf = $('#musicaFrame'); if (!mf.getAttribute('src')) mf.setAttribute('src', '/app/'); setTimeout(function () { mf.focus(); try { mf.contentWindow.focus(); } catch (err) {} }, 100); }
+    if (v === 'seguimiento') cargarSeguimiento();
+    // YouTube (módulo compartido /t/youtube.html): se carga al entrar y se descarga al salir para que no siga sonando.
+    if (v === 'youtube') { $('#yt').setAttribute('src', '/t/youtube.html?pantalla=sala'); $('#yt').onload = function () { $('#yt').focus(); try { $('#yt').contentWindow.focus(); } catch (err) {} }; }
+    else if (antes === 'youtube') $('#yt').setAttribute('src', 'about:blank');
+    if (v === 'nesfliz') { var nf=$('#nesflizFrame'); nf.onload=function(){try{nf.focus();nf.contentWindow.focus();}catch(err){}}; nf.setAttribute('src','/t/nesfliz.html?pantalla=sala&v=17'); } else if (antes === 'nesfliz') { $('#nesflizFrame').setAttribute('src','about:blank'); document.body.classList.remove('nesfliz-video'); }
+    if (v === 'fotos') document.activeElement && document.activeElement.blur && document.activeElement.blur();
+    // Al volver al menú, el foco queda en el botón de donde venía (Cimarrón, YouTube…).
+    if (v !== 'musica') setTimeout(function () { var dentro = T.$$('#' + v + ' [data-foco]'), previo = v === 'menu' && antes !== 'fotos' && $('#menu [data-ir="' + antes + '"]'); var el = previo || dentro[0]; el && el.focus(); }, 50);
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-ir]'); if (!b) return; ir(b.getAttribute('data-ir')); });
+  // Atrás en las capas sin nada abierto: el módulo avisa al padre.
+  window.addEventListener('message', function (e) { if (e.origin !== location.origin || !e.data) return; if (e.data.tezcatl === 'youtube-volver' && vista === 'youtube') ir('menu'); if (e.data.tezcatl === 'cimarron-volver' && vista === 'musica') ir('menu'); if (e.data.tezcatl === 'nesfliz-video' && vista === 'nesfliz') document.body.classList.toggle('nesfliz-video', !!e.data.abierto); if (e.data.tezcatl === 'nesfliz-volver' && vista === 'nesfliz') ir('menu'); });
+  function cargarSeguimiento() {
+    T.pedir('/t/api/quipu/hoy', {timeoutMs:15000}).then(function (q) {
+      var lista = q.seguimiento || [], contenedor = $('#listaSeguimiento'), scroll = contenedor.scrollTop;
+      var enfocado = contenedor.contains(document.activeElement) && document.activeElement.getAttribute('data-seguimiento');
+      $('#esperaLista').innerHTML = lista.length ? lista.map(function(x){ return '<p>' + T.esc(x.titulo) + (x.inicio ? ' · ' + T.esc(x.inicio) : '') + '</p>'; }).join('') : '<p>Sin actividades programadas.</p>';
+      $('#listaSeguimiento').innerHTML = lista.length ? lista.map(function (x) { var comida = !/^onix$/i.test(String(x.grupo || '').trim()) && /desayun|almuerz|almorz|cenar|\bcena\b|comer|comida/i.test(x.titulo || ''); var registrado = !!x.resultado, hecho = x.resultado === 'completed' || x.resultado === 'late'; return '<button data-foco class="' + (hecho ? 'hecha' : '') + '" data-seguimiento="' + T.esc(x.id) + '"' + (comida ? ' data-comida="1"' : '') + (registrado ? ' disabled' : '') + '>' + (hecho ? '✓ ' : registrado ? '– ' : '○ ') + T.esc(x.titulo) + (x.inicio ? ' · ' + T.esc(x.inicio) : '') + (x.resultado === 'skipped' ? ' · omitida' : x.resultado === 'missed' ? ' · no realizada' : x.resultado === 'late' ? ' · tarde' : '') + '</button>'; }).join('') : '<span>No hay actividades programadas para hoy.</span>';
+      contenedor.scrollTop = scroll;
+      if (enfocado) {
+        var elementos = contenedor.querySelectorAll('[data-seguimiento]');
+        for (var i = 0; i < elementos.length; i++) { if (elementos[i].getAttribute('data-seguimiento') === enfocado && !elementos[i].disabled) { elementos[i].focus(); break; } }
+      }
+      $('#resumenSala').textContent = '';
+    }).catch(function () { $('#listaSeguimiento').textContent = 'No se pudo consultar Quipu.'; $('#resumenSala').textContent = 'Seguimiento no disponible'; });
+  }
+  document.addEventListener('click', function (e) {
+    var tv = e.target.closest('[data-tv-grupo]');
+    if (tv) { if (window.parent !== window) window.parent.postMessage({tezcatl:'abrir-tv', grupo:tv.getAttribute('data-tv-grupo')}, '*'); else $('#resumenSala').textContent = 'Las aplicaciones y entradas están disponibles desde el inicio del televisor.'; return; }
+    var weed = e.target.closest('[data-weed]');
+    if (weed && !weed.disabled) { weed.disabled=true; T.pedir('/t/api/kuxtal/weed-encendido',{cuerpo:{}}).then(function(r){$('#resumenSala').textContent=r.mensaje || 'Encendido registrado.';},function(err){$('#resumenSala').textContent=err.message;}).then(function(){weed.disabled=false;}); return; }
+    var q = e.target.closest('[data-seguimiento]');
+    if (q && !q.disabled) { q.disabled=true; var ruta=q.hasAttribute('data-comida') ? '/t/api/quipu/comida' : '/t/api/quipu/seguimiento'; T.pedir(ruta,{cuerpo:{id:q.getAttribute('data-seguimiento')}}).then(function(r){$('#seguimientoAviso').textContent=r.mensaje || 'Actividad registrada.'; cargarSeguimiento();},function(err){$('#seguimientoAviso').textContent=err.message; q.disabled=false;}); return; }
+  });
+  cargarSeguimiento();
+  setInterval(cargarSeguimiento, 60000);
+  // Solo el inicio entra en espera; las pantallas de Cimarrón, YouTube y Nesfliz permanecen activas.
+  var ultimoUso = Date.now(), esperando = false, ultimoPuntero = null;
+  function actividadSala(e) {
+    if (esperando && e.type === 'mousemove') return;
+    if (e.type === 'mousemove') {
+      var punto = {x:e.clientX, y:e.clientY};
+      if (ultimoPuntero && Math.abs(punto.x-ultimoPuntero.x) + Math.abs(punto.y-ultimoPuntero.y) < 3) return;
+      ultimoPuntero = punto;
+    }
+    ultimoUso = Date.now();
+    if (esperando) {
+      esperando = false; document.body.classList.remove('espera');
+      if (e.type !== 'mousemove') { e.preventDefault(); e.stopImmediatePropagation(); }
+    }
+  }
+  ['keydown','pointerdown','touchstart','wheel','mousemove'].forEach(function(tipo){ document.addEventListener(tipo, actividadSala, true); });
+  document.addEventListener('visibilitychange', function(){ ultimoUso = Date.now(); });
+  setInterval(function(){
+    if (!document.hidden && vista === 'menu' && !esperando && Date.now() - ultimoUso >= 600000) {
+      esperando = true; document.body.classList.add('espera');
+    }
+  }, 1000);
+  document.addEventListener('keydown', function (e) {
+    var inicioWebOS = /(?:^|[?&])inicio=webos(?:&|$)/.test(location.search);
+    if (inicioWebOS && e.keyCode === 461) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (vista !== 'menu') ir('menu');
+      return;
+    }
+    if (vista === 'fotos' && (e.key === 'Enter' || e.key === ' ' || e.key === 'ContextMenu')) { e.preventDefault(); ir('menu'); }
+  }, true);
+  document.addEventListener('pointerdown', function () { if (vista === 'fotos') ir('menu'); });
+
+  // ---------------- salvapantallas: fotos reales de naturaleza
+  var fotos = [], i = 0, capa = 0, fallosFoto = 0;
+  function siguiente() {
+    if (!fotos.length) return;
+    var f = fotos[i++ % fotos.length], el = $('#f' + capa), img = new Image();
+    img.onload = function () {
+      fallosFoto = 0;
+      el.style.backgroundImage = 'url("' + f.url.replace(/"/g, '%22') + '")';
+      el.classList.add('vis'); $('#f' + (1 - capa)).classList.remove('vis'); capa = 1 - capa;
+      $('#credito').textContent = [f.titulo, f.autor && '© ' + f.autor, f.licencia].filter(Boolean).join(' · ');
+    };
+    img.onerror = function () { fallosFoto++; if (fallosFoto < fotos.length) setTimeout(siguiente, 300); };
+    img.src = f.url;
+  }
+  T.pedir('/t/api/fotos').then(function (r) {
+    fotos = r.fotos.slice().sort(function (a, b) { return Number(!!b.cacheada) - Number(!!a.cacheada) || Math.random() - .5; });
+    if (!fotos.length) $('#credito').textContent = 'No hay fotos todavía (' + (r.error || 'sin conexión') + ').';
+    siguiente(); setInterval(siguiente, 45000);
+  });
+
+  T.iniciar({ pantalla: 'sala', vinetas: $('#vinetas'), maxVinetas: 1, enfocar: false,
+    alVolver: function () { if (vista === 'menu') return false; ir('menu'); } });
+  var cargaSala = /(?:^|[?&])carga=([^&]+)/.exec(location.search);
+  if (cargaSala && window.parent !== window) window.parent.postMessage({tezcatl:'sala-lista', carga:decodeURIComponent(cargaSala[1])}, '*');
+  setTimeout(function () { var primero = $('#menu .inicio-acciones [data-foco]'); if (primero) primero.focus(); }, 100);
+})();
+</script>
+</body>
+</html>

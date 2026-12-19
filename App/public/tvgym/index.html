@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05080c">
+<title>Gimnasio · Tezcatl</title>
+<link rel="icon" type="image/svg+xml" href="/tvgym/icon.svg">
+<link rel="stylesheet" href="/tvgym/tv.css?v=11">
+</head>
+<body>
+<main class="tv" id="tv">
+  <!-- 50 %: entrenamiento de Ocelotl (solo se replica lo que pasa en el celular) -->
+  <section class="zone-training" id="training" aria-live="polite">
+    <header class="tr-head">
+      <div class="tr-wall" id="trWall" title="Hora">00:00</div>
+      <div class="tr-brand"><img src="/tvgym/icon.svg" alt=""><span>OCELOTL</span></div>
+      <div class="tr-title" id="trTitle">Entrenamiento</div>
+      <div class="tr-clock" id="trClock">00:00</div>
+    </header>
+    <div class="tr-body" id="trBody"></div>
+    <footer class="tr-foot"><span role="status" id="trLink" class="tr-link"></span><span id="trNow" hidden></span></footer>
+    <div class="rest" id="rest" hidden>
+      <div class="rest-kicker">DESCANSO</div>
+      <div class="rest-ring">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rest-track" cx="50" cy="50" r="45"/><circle class="rest-bar" id="restBar" cx="50" cy="50" r="45"/></svg>
+        <div class="rest-time" id="restTime">0:00</div>
+      </div>
+      <div class="rest-after" id="restAfter"></div>
+    </div>
+  </section>
+
+  <!-- 30 % video/letra + 20 % controles: Cimarrón real, en el mismo origen -->
+  <section class="zone-music" id="music">
+    <iframe id="cimarron" data-src="/app/" title="Cimarrón" allow="autoplay; fullscreen"></iframe>
+    <div class="music-hint" id="musicHint" hidden></div>
+    <section class="up-next st2-next" id="upNext" hidden aria-label="Próximos ejercicios"></section>
+  </section>
+</main>
+<nav class="tv-tools" id="tools" aria-label="Controles de Gimnasio">
+  <button type="button" id="btnInicio">‹ Tezcatl</button>
+  <button type="button" id="btnLibrary" title="Elegir música en Cimarrón (tecla menú)">♫ Biblioteca</button>
+  <button type="button" id="btnDj" title="Modo DJ de Cimarrón">DJ</button>
+  <button type="button" id="btnSound" title="Activar sonido de la campana">🔔 Activar sonido</button>
+</nav>
+<div class="unlock" id="unlock">
+  <div>
+    <img class="gym-mark" src="/tvgym/icon.svg" alt="">
+    <div class="gym-brand">TEZCATL</div>
+    <strong>Gimnasio</strong>
+    <p>Entrena con Ocelotl y escucha Cimarrón.</p>
+    <button type="button" id="btnEmpezar">Pulsa OK para activar el sonido</button>
+  </div>
+</div>
+<script src="/tvgym/tv.js?v=14"></script>
+<script src="/tvgym/tv-nav.js?v=2"></script>
+</body>
+</html>

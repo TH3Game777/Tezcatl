@@ -1,0 +1,404 @@
+/* TVGym · capa "gimnasio" para Cimarrón.
+   Se inyecta DENTRO del iframe de Cimarrón (mismo origen) desde tv.js; no modifica Cimarrón.
+   El iframe ocupa la mitad derecha de la TV: arriba (60 % de su alto) video/letra, abajo (40 %) controles. */
+html.tvgym-mode,
+html.tvgym-mode body {
+  --tv-stage: 60vh;
+  --tv-deck: 40vh;
+  overflow: hidden !important;
+  background: #101512 !important;
+  height: 100% !important;
+}
+html.tvgym-mode body {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 2.4vh;
+}
+
+/* Fuera todo lo de la biblioteca; solo queda el reproductor. */
+html.tvgym-mode:not(.tvgym-library) .shell > *:not(#npPlayer):not(.cabina-fila):not(#npVideoDialog),
+html.tvgym-mode:not(.tvgym-library) .cabina-cola,
+html.tvgym-mode:not(.tvgym-library) .np-live-row,
+html.tvgym-mode:not(.tvgym-library) #npAddPlaylist,
+html.tvgym-mode:not(.tvgym-library) #npTaste,
+html.tvgym-mode:not(.tvgym-library) #npScreenLock,
+html.tvgym-mode:not(.tvgym-library) .tvgym-never {
+  display: none !important;
+}
+html.tvgym-mode:not(.tvgym-library) .shell {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* ---------- Escenario: letra (fondo) y video (encima) ---------- */
+html.tvgym-mode:not(.tvgym-library) .np-lyrics {
+  position: fixed !important;
+  inset: 0 0 auto 0 !important;
+  height: var(--tv-stage) !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 3vh 4vw !important;
+  box-sizing: border-box !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+  background: radial-gradient(ellipse at 50% 40%, #1d2a22 0, #101512 70%) !important;
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  z-index: 1;
+}
+html.tvgym-mode:not(.tvgym-library) .np-lyrics:before {
+  display: none !important;
+}
+html.tvgym-mode:not(.tvgym-library) .np-lyrics #npLyrics {
+  max-height: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  font-size: 3.6vh !important;
+  line-height: 1.45 !important;
+  text-align: center !important;
+  color: #9ba89e;
+}
+html.tvgym-mode:not(.tvgym-library) .np-lyric-line {
+  font-size: 3.4vh !important;
+  padding: 0.5vh 0 !important;
+}
+html.tvgym-mode:not(.tvgym-library) .np-lyric-line.is-current {
+  font-size: 5vh !important;
+  color: #73e1dc !important;
+  font-weight: 800 !important;
+}
+
+html.tvgym-mode:not(.tvgym-library) #npVideoDialog {
+  position: fixed !important;
+  inset: 0 0 auto 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: var(--tv-stage) !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #000 !important;
+  z-index: 3;
+  overflow: hidden !important;
+}
+html.tvgym-mode:not(.tvgym-library) #npVideoDialog:not([open]) {
+  display: none !important;
+}
+html.tvgym-mode:not(.tvgym-library) #npVideoDialog > *:not(video):not(#npVideoMessage):not(#npVideoRetry) {
+  display: none !important;
+}
+html.tvgym-mode:not(.tvgym-library) #npVideoElement {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  background: #000 !important;
+}
+html.tvgym-mode:not(.tvgym-library) #npVideoMessage {
+  position: absolute;
+  left: 2vw;
+  bottom: 1.5vh;
+  z-index: 2;
+  margin: 0;
+  padding: 0.6vh 1.2vw;
+  border-radius: 1vh;
+  background: #000a;
+  color: #edf4ee;
+  font-size: 1.8vh;
+  max-width: 80%;
+  pointer-events: none;
+}
+html.tvgym-mode:not(.tvgym-library) #npVideoRetry {
+  position: absolute;
+  right: 2vw;
+  bottom: 1.5vh;
+  z-index: 2;
+  font-size: 2.2vh;
+}
+
+/* ---------- Controles (abajo, 40 %) ---------- */
+html.tvgym-mode:not(.tvgym-library) #npPlayer {
+  position: fixed !important;
+  inset: auto 0 0 0 !important;
+  height: var(--tv-deck) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-top: 0.4vh solid #29352c !important;
+  border-radius: 0 !important;
+  background: linear-gradient(160deg, #171e19, #101512) !important;
+  z-index: 2;
+  overflow: hidden !important;
+}
+html.tvgym-mode:not(.tvgym-library) .cabina-fila {
+  display: block !important;
+}
+html.tvgym-mode:not(.tvgym-library) .np-deck {
+  height: 100% !important;
+  display: grid !important;
+  grid-template-columns: calc(var(--tv-deck) - 7vh) minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  gap: 2vh 2vw !important;
+  padding: 2.5vh 2.5vw !important;
+  box-sizing: border-box !important;
+  background: none !important;
+  border: 0 !important;
+  max-width: none !important;
+}
+html.tvgym-mode:not(.tvgym-library) .np-screen {
+  display: contents !important;
+}
+html.tvgym-mode:not(.tvgym-library) .np-artwork {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1;
+  align-self: center;
+  margin: 0 !important;
+  border-radius: 1.5vh !important;
+  overflow: hidden;
+  font-size: 10vh;
+}
+html.tvgym-mode:not(.tvgym-library) .np-artwork img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+html.tvgym-mode:not(.tvgym-library) .np-display {
+  display: none !important;
+}
+html.tvgym-mode:not(.tvgym-library) .np-trackname {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  min-width: 0;
+  margin: 0 !important;
+  text-align: left !important;
+}
+html.tvgym-mode:not(.tvgym-library) #ndNowTitle {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 4.2vh !important;
+  font-weight: 800 !important;
+  color: #edf4ee !important;
+  pointer-events: none;
+}
+html.tvgym-mode:not(.tvgym-library) .np-trackmeta,
+html.tvgym-mode:not(.tvgym-library) .np-trackmeta button {
+  font-size: 2.6vh !important;
+  color: #9ba89e !important;
+  pointer-events: none;
+}
+html.tvgym-mode:not(.tvgym-library) .np-seekline {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1vw;
+  margin: 0 !important;
+  font-size: 2vh !important;
+  color: #9ba89e;
+  align-self: start;
+}
+html.tvgym-mode:not(.tvgym-library) .np-seekline input {
+  width: 100% !important;
+}
+html.tvgym-mode:not(.tvgym-library) .np-controls {
+  position: absolute !important;
+  right: 2.5vw;
+  left: calc(var(--tv-deck) - 7vh + 5vw);
+  bottom: 2.5vh;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  align-items: center;
+  gap: 1.2vw !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html.tvgym-mode:not(.tvgym-library) .np-controls button {
+  width: 7vh !important;
+  height: 7vh !important;
+  min-width: 0 !important;
+  font-size: 3vh !important;
+  border-radius: 50% !important;
+}
+html.tvgym-mode:not(.tvgym-library) .np-controls .np-play {
+  width: 9vh !important;
+  height: 9vh !important;
+}
+html.tvgym-mode:not(.tvgym-library) .np-controls button:focus,
+html.tvgym-mode:not(.tvgym-library) .np-controls button:focus-visible {
+  outline: 0.5vh solid #73e1dc !important;
+  outline-offset: 0.4vh;
+}
+html.tvgym-mode:not(.tvgym-library) .np-controls .np-icon {
+  width: 55% !important;
+  height: 55% !important;
+}
+/* Con controles abajo, la línea de tiempo sube y el título queda arriba de ella. */
+html.tvgym-mode:not(.tvgym-library) .np-deck {
+  padding-bottom: 13vh !important;
+}
+html.tvgym-mode:not(.tvgym-library) .np-artwork {
+  grid-row: 1 / span 2;
+  align-self: start;
+  max-height: calc(var(--tv-deck) - 5vh);
+}
+html.tvgym-mode:not(.tvgym-library) #ndPlaybackNote {
+  position: absolute !important;
+  left: calc(var(--tv-deck) - 7vh + 5vw);
+  right: 2.5vw;
+  top: 1.2vh;
+  margin: 0 !important;
+  font-size: 1.7vh !important;
+  color: #6f7f73 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+/* Modo running: controles básicos. */
+html.tvgym-mode.tvgym-basic:not(.tvgym-library) #npRepeat,
+html.tvgym-mode.tvgym-basic:not(.tvgym-library) #npShuffle,
+html.tvgym-mode.tvgym-basic:not(.tvgym-library) #npStar,
+html.tvgym-mode.tvgym-basic:not(.tvgym-library) #npStop {
+  display: none !important;
+}
+
+/* Modo biblioteca: Cimarrón completo para elegir música (se activa desde la TV). */
+html.tvgym-mode.tvgym-library,
+html.tvgym-mode.tvgym-library body {
+  overflow: auto !important;
+}
+
+/* Portada de fondo en el escenario de la letra (TVGym la copia de #npArtwork). */
+html.tvgym-mode:not(.tvgym-library) #tvgymBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.22;
+  pointer-events: none;
+  will-change: transform;
+}
+html.tvgym-mode:not(.tvgym-library) .np-lyrics #npLyrics {
+  position: relative;
+  z-index: 1;
+}
+/* Sin letra (mensaje suelto): centrado y más grande. */
+html.tvgym-mode:not(.tvgym-library) .np-lyrics #npLyrics:not(:has(.np-lyric-line)) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4.4vh !important;
+  color: #c9d6cc;
+  padding: 0 6vw;
+}
+
+/* ---------- Ajustes 2026-11-24 (nota TVgym de Quipu) ----------
+   Controles compactos: botones arriba (en el espacio que quedaba sobre el título), luego título y tiempo.
+   La miniatura queda cuadrada y dentro de la franja. Abajo queda libre un espacio (16 % de la pantalla)
+   reservado para los próximos ejercicios de la rutina. Números con la tipografía de Cimarrón. */
+html.tvgym-mode:not(.tvgym-library),
+html.tvgym-mode:not(.tvgym-library) body {
+  --tv-deck: 24vh;
+  --tv-art: calc(var(--tv-deck) - 4vh);
+}
+html.tvgym-mode:not(.tvgym-library) #npPlayer {
+  inset: var(--tv-stage) 0 auto 0 !important;
+  height: var(--tv-deck) !important;
+  overflow: clip !important; /* sin desplazarse al enfocar un botón */
+}
+html.tvgym-mode:not(.tvgym-library) .np-deck {
+  grid-template-columns: var(--tv-art) minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  grid-template-areas: none !important;
+  gap: 0.8vh 2vw !important;
+  padding: 2vh 2vw !important;
+}
+html.tvgym-mode:not(.tvgym-library) .np-artwork {
+  grid-row: 1 / span 2;
+  width: var(--tv-art) !important;
+  height: var(--tv-art) !important;
+  max-height: none !important;
+  align-self: center !important;
+  font-size: 7vh;
+}
+html.tvgym-mode:not(.tvgym-library) .np-controls {
+  grid-row: auto !important;
+  grid-column: auto !important;
+  top: 2vh !important;
+  bottom: auto !important;
+  left: calc(var(--tv-art) + 4vw) !important;
+  right: 2vw !important;
+  gap: 1vw !important;
+}
+html.tvgym-mode:not(.tvgym-library) .np-controls button {
+  width: 6vh !important;
+  height: 6vh !important;
+  font-size: 2.6vh !important;
+}
+html.tvgym-mode:not(.tvgym-library) .np-controls .np-play {
+  width: 7vh !important;
+  height: 7vh !important;
+}
+html.tvgym-mode:not(.tvgym-library) #ndNowTitle {
+  font-size: 3.2vh !important;
+}
+html.tvgym-mode:not(.tvgym-library) .np-trackmeta,
+html.tvgym-mode:not(.tvgym-library) .np-trackmeta button {
+  font-size: 2vh !important;
+}
+html.tvgym-mode:not(.tvgym-library) .np-seekline {
+  font-size: 1.8vh !important;
+  font-family: var(--cab-lcd, ui-monospace, monospace) !important;
+}
+html.tvgym-mode:not(.tvgym-library) #ndPlaybackNote {
+  top: auto !important;
+  bottom: 0.3vh !important;
+  left: calc(var(--tv-art) + 4vw) !important;
+  font-size: 1.5vh !important;
+}
+
+/* Foco del control remoto (tv-nav.js de TVGym), también en modo biblioteca. */
+html.tvgym-mode .tvnav-focus {
+  outline: 0.5vh solid #73e1dc !important;
+  outline-offset: 0.3vh;
+  box-shadow: 0 0 0 1vh rgba(115, 225, 220, 0.22) !important;
+  position: relative;
+  z-index: 5;
+}
+html.tvgym-mode:not(.tvgym-library) .np-controls .tvnav-focus {
+  transform: scale(1.1);
+}
+
+/* Video y letra con la proporción de la pantalla (16:9): el ancho es el de la columna y el alto se
+   calcula a partir de él (25 nov 2026). Los controles quedan justo debajo. */
+html.tvgym-mode:not(.tvgym-library),
+html.tvgym-mode:not(.tvgym-library) body {
+  --tv-stage: min(56.25vw, 70vh);
+}
+
+/* Un solo juego de botones: el video no muestra sus controles propios (los maneja el reproductor). */
+html.tvgym-mode:not(.tvgym-library) #npVideoElement::-webkit-media-controls,
+html.tvgym-mode:not(.tvgym-library) #npVideoElement::-webkit-media-controls-enclosure {
+  display: none !important;
+}

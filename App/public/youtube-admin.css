@@ -1,0 +1,25 @@
+/* Tezcatl · página de administración de YouTube (PC). */
+body { overflow: auto; user-select: auto; }
+.ytadm { max-width: 780px; margin: 0 auto; padding: 24px 20px 64px; }
+.ytadm header,.acciones {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ytadm header {margin-bottom:24px}
+.ytadm header a {margin-left:auto}
+.ytadm h1 {margin:0;font-size:28px}
+.ytadm p {color:var(--muted);line-height:1.5;margin:10px 0 15px}
+.ytadm fieldset {min-width:0;min-inline-size:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);margin:0 0 24px;padding:17px 21px}
+.ytadm legend {color:var(--aqua);font-size:18px;padding:0 6px;font-weight:680;letter-spacing:-.02em}
+.ytadm [role=status] {color:var(--mint);overflow-wrap:anywhere}
+.ytadm label {display:block;margin:14px 0;font-weight:520}
+.ytadm label.check {display:flex;align-items:center;gap:8px}
+.ytadm input:not([type=checkbox]),.ytadm select,.ytadm textarea {font-weight:400;display:block;width:100%;margin-top:6px;padding:10px 12px}
+.ytadm input[type=checkbox] {width:18px;height:18px;min-height:18px;accent-color:var(--aqua)}
+.ytadm code {color:var(--aqua)}
+#revocar {color:var(--coral);background:rgba(255,143,117,.09)}
+@media(max-width:600px){.ytadm {padding-inline:12px}.ytadm header a {margin:0}.ytadm fieldset {padding-inline:14px}}
+.ytadm .chips, .ytadm .pantalla { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.ytadm .chip { display: inline-flex; align-items: center; gap: 5px; background: var(--panel); border: 1px solid var(--borde); border-radius: 999px; padding: 5px 10px; margin: 0; cursor: pointer; }
+.ytadm .pantalla { padding: 8px 0; border-bottom: 1px dashed var(--borde); }
+.ytadm .pantalla .np { width: 96px; font-weight: 700; }
+.ytadm button[type="submit"] { margin-top: 6px; }
+.ytadm #estado { margin-left: 12px; color: var(--suave); }
+.ytadm textarea { resize: vertical; }

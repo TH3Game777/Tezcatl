@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07131d">
+<link rel="icon" href="/t/coleccion/favicon-32.png">
+<link rel="apple-touch-icon" href="/t/coleccion/apple-touch-icon.png">
+<link rel="manifest" href="/t/coleccion/manifest.webmanifest">
+<!-- YouTube exige el Referer para incrustar (si falta, error 153). -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Tezcatl — Colección de videos</title>
+<link rel="stylesheet" href="/t/nucleo.css?v=1">
+<link rel="stylesheet" href="/t/youtube-tema.css?v=1">
+<link rel="stylesheet" href="/t/youtube.css?v=5">
+<style> html, body { height: 100%; } #yt { height: 100%; } </style>
+</head>
+<body>
+  <!-- Página lista para abrir en la capa (iframe) de cualquier vista: /t/youtube.html?pantalla=comedor
+       Parámetros: pantalla, remoto=1 (control remoto: letra y tarjetas grandes), silencio=1 (sin sonido),
+       inicio=novedades|historial|suscripciones|listas, video=<id> (abre ese video de una vez). -->
+  <div id="yt"></div>
+<script src="/t/nucleo.js?v=3"></script>
+<script src="/t/youtube-interfaz.js?v=1"></script>
+<script src="/t/youtube.js?v=4"></script>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var pantalla = q.get('pantalla') || '';
+    var remoto = q.has('remoto') ? q.get('remoto') === '1' : /^(sala|tvsnes|tvviejo|tvhabitacion)$/.test(pantalla);
+    // Las TV de juegos no llevan sonido de Tezcatl.
+    var silencio = q.has('silencio') ? q.get('silencio') === '1' : /^(tvsnes|tvviejo)$/.test(pantalla);
+    var yt = TezcatlYouTube.montar(document.getElementById('yt'), { pantalla: pantalla, remoto: remoto, silencio: silencio, inicio: q.get('inicio') || '' });
+    if (/^[\w-]{11}$/.test(q.get('video') || '')) yt.abrirVideo(q.get('video'));
+  })();
+</script>
+</body>
+</html>

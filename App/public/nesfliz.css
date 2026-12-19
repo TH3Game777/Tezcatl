@@ -1,0 +1,138 @@
+/* Nesfliz · estilos tipo Netflix. CSS compatible con webOS 5 (sin inset ni aspect-ratio). */
+.nf { position: relative; height: 100%; overflow: hidden; background: #08090c; color: #e8eaee; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.nf * { box-sizing: border-box; }
+
+.nf-barra { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 12px 18px;
+  background: linear-gradient(#0a0c10, transparent); flex-wrap: wrap; }
+.nf-marca { font-weight: 800; font-size: 1.5em; letter-spacing: .5px; color: #e50914; }
+.nf-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.nf-tab { background: rgba(255,255,255,.08); color: #cdd2da; border: 1px solid transparent; border-radius: 20px; padding: 7px 16px; cursor: pointer; font-size: .95em; }
+.nf-tab.activa { background: #e50914; color: #fff; font-weight: 700; }
+.nf-tab:hover, .nf-tab:focus { outline: 2px solid #e50914; outline-offset: 1px; }
+.nf-siguiendo { flex: 1; color: #9ab; font-size: .85em; text-align: right; }
+.nf-boton { background: rgba(255,255,255,.1); color: #e8eaee; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; font-size: .9em; }
+.nf-boton:hover, .nf-boton:focus { background: rgba(255,255,255,.22); outline: 2px solid #e50914; outline-offset: 1px; }
+.nf-boton.nf-blanco { background: #fff; color: #0a0c10; font-weight: 700; }
+
+.nf-cuerpo { position: absolute; top: 74px; right: 0; bottom: 0; left: 0; overflow-y: auto; overflow-x: hidden; padding: 0 0 60px; }
+.nf-vacio { padding: 40px; color: #9aa3b0; text-align: center; line-height: 1.6; }
+
+/* Portada destacada (hero). */
+.nf-hero { position: relative; height: 300px; background-size: cover; background-position: center; display: flex; align-items: flex-end; padding: 24px 22px; }
+.nf-hero-info { max-width: 62%; }
+.nf-hero-info h1 { margin: 0 0 6px; font-size: 2em; line-height: 1.1; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+.nf-meta { color: #c8ccd4; font-size: .95em; margin-bottom: 10px; }
+.nf-acciones { display: flex; gap: 10px; }
+
+/* Filas horizontales (Netflix). */
+.nf-fila { margin: 22px 0 4px; }
+.nf-fila h2 { margin: 0 18px 10px; font-size: 1.15em; color: #e8eaee; }
+.nf-fila h2 small { color: #7a8290; font-weight: 400; margin-left: 8px; }
+.nf-carril { display: flex; gap: 10px; overflow-x: auto; padding: 4px 18px 10px; scrollbar-width: thin; scrollbar-color: #333 transparent; }
+.nf-carril::-webkit-scrollbar { height: 6px; }
+.nf-carril::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+/* Tarjeta de portada (2:3). */
+.nf-tarjeta { position: relative; flex: 0 0 auto; width: 150px; height: 225px; border: 0; border-radius: 8px; padding: 0; overflow: hidden;
+  background: #14171d; cursor: pointer; text-align: left; color: #e8eaee; }
+.nf-tarjeta:hover, .nf-tarjeta:focus { transform: scale(1.05); outline: 2px solid #e50914; z-index: 2; }
+.nf-tarjeta img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.nf-ph { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 1.6em; font-weight: 700; color: rgba(255,255,255,.85); }
+.nf-nom { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 8px 7px; font-size: .82em; font-weight: 600; line-height: 1.25;
+  background: linear-gradient(transparent, rgba(0,0,0,.92)); }
+.nf-nom small { display: block; font-size: .82em; color: #b7bcc6; font-weight: 400; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Cabecera de las vistas de detalle (serie / artista / álbum). */
+.nf-detalle-cabeza { display: flex; align-items: center; gap: 14px; padding: 16px 18px 0; }
+.nf-detalle-cabeza h1 { margin: 0; font-size: 1.5em; }
+
+/* Reproductor. */
+.nf-rep { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; background: #000; display: none; }
+.nf-rep.abierto { display: block; }
+/* Ocultar la barra superior (Nesfliz, pestañas, botones) mientras se ve un video. */
+.nf.viendo .nf-barra { display: none; }
+.nf-rep video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+/* Título del video arriba, en azul cielo. */
+.nf-rep-superior { position: absolute; top: 0; left: 0; right: 0; z-index: 2; padding: 22px 26px 80px;
+  background: linear-gradient(rgba(0,0,0,.72), transparent); pointer-events: none; transition: opacity .25s; }
+.nf-rep-titulo { display: block; color: #87ceeb; font-size: 1.55em; font-weight: 700; text-shadow: 0 1px 5px rgba(0,0,0,.85);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Barra inferior estilo Netflix: botones redondos y fondo en degradado. */
+.nf-rep-barra { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 14px;
+  padding: 44px 24px 16px; background: linear-gradient(transparent, rgba(0,0,0,.85)); transition: opacity .3s; }
+.nf-rep-boton { background: rgba(255,255,255,.14); color: #fff; border: 0; border-radius: 50%; width: 54px; height: 54px;
+  font-size: 1.4em; cursor: pointer; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+.nf-rep-boton:hover, .nf-rep-boton:focus { background: rgba(255,255,255,.32); outline: none; }
+.nf-rep-central { width: 66px; height: 66px; font-size: 1.75em; background: rgba(255,255,255,.2); }
+.nf-seek { flex: 1; }
+.nf-metodo { color: #9ab; font-size: .85em; }
+/* Controles ocultos tras 3 s de inactividad (se recuperan al mover/teclear/tocar). */
+.nf-rep.controles-ocultos .nf-rep-superior, .nf-rep.controles-ocultos .nf-rep-barra { opacity: 0; pointer-events: none; }
+
+.nf-aviso { position: absolute; left: 50%; bottom: 90px; transform: translateX(-50%); background: rgba(0,0,0,.9); color: #fff;
+  padding: 10px 16px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; }
+.nf-aviso.ver { opacity: 1; }
+.nf-buffer { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 15; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.72); }
+.nf-buffer.ver { display: flex; }
+.nf-buffer-caja { text-align: center; color: #fff; font-size: 1.4em; }
+.nf-buffer-num { display: block; font-size: 2.4em; margin-top: 10px; }
+
+/* Barra de progreso en la portada (como la de Netflix). */
+.nf-prog { position: absolute; left: 8px; right: 8px; bottom: 5px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.32); z-index: 3; overflow: hidden; }
+.nf-prog i { display: block; height: 100%; background: #e50914; border-radius: 2px; }
+
+/* Ventana de calificación (estilo Netflix): tarjeta oscura sobre el video o el catálogo. */
+.nf-cal { position: absolute; z-index: 30; left: 24px; bottom: 116px; width: 420px; max-width: 86%; display: none; }
+.nf-cal.ver { display: block; }
+.nf-cal-caja { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 10px;
+  background: rgba(18,21,27,.97); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 14px 46px rgba(0,0,0,.7); }
+.nf-cal-img { width: 64px; height: 96px; object-fit: cover; border-radius: 6px; flex: 0 0 auto; background: #0c0e12; }
+.nf-cal-texto { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.nf-cal-texto small { color: #9aa3b0; font-size: .82em; text-transform: uppercase; letter-spacing: .4px; }
+.nf-cal-titulo { display: block; color: #fff; font-size: 1.05em; line-height: 1.25; margin: 3px 0 2px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nf-cal-sub { color: #b7bcc6; font-size: .82em; min-height: 1.1em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nf-cal-botones { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.nf-cal-boton { background: rgba(255,255,255,.12); color: #f2f4f8; border: 1px solid rgba(255,255,255,.18); border-radius: 6px;
+  padding: 8px 12px; font-size: .9em; cursor: pointer; }
+.nf-cal-boton:hover, .nf-cal-boton:focus { background: rgba(255,255,255,.26); outline: 2px solid #e50914; outline-offset: 1px; }
+.nf-cal-ahora { background: transparent; border-color: transparent; color: #9aa3b0; }
+.nf-cal-ahora:hover, .nf-cal-ahora:focus { color: #fff; }
+/* Pantallas angostas (tablet en vertical): la tarjeta ocupa el ancho disponible. */
+@media (max-width: 620px) {
+  .nf-cal { left: 12px; right: 12px; width: auto; max-width: none; bottom: 98px; }
+  .nf-cal-img { width: 48px; height: 72px; }
+}
+
+/* Saltar intro y siguiente episodio (15-12-2026). Abajo a la derecha, sobre el video; siguen
+   visibles aunque los controles se oculten. La calificación queda abajo a la izquierda. */
+.nf-saltar { position: absolute; right: 28px; bottom: 124px; z-index: 4; display: none; background: rgba(18,21,27,.78); color: #fff;
+  border: 2px solid rgba(255,255,255,.85); border-radius: 6px; padding: 12px 24px; font-size: 1.1em; font-weight: 700; cursor: pointer; }
+.nf-saltar.ver { display: block; }
+.nf-saltar:hover, .nf-saltar:focus { background: #fff; color: #0a0c10; outline: 2px solid #e50914; outline-offset: 2px; }
+.nf-sig { position: absolute; right: 24px; bottom: 124px; z-index: 4; width: 400px; max-width: 86%; display: none; }
+.nf-sig.ver { display: block; }
+.nf-sig-caja { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 10px;
+  background: rgba(18,21,27,.96); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 14px 46px rgba(0,0,0,.7); }
+.nf-sig-img { width: 128px; height: 72px; object-fit: cover; border-radius: 6px; flex: 0 0 auto; background: #0c0e12; }
+.nf-sig-texto { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.nf-sig-texto small { color: #9aa3b0; font-size: .82em; text-transform: uppercase; letter-spacing: .4px; }
+.nf-sig-titulo { display: block; color: #fff; font-size: 1.05em; line-height: 1.25; margin: 3px 0 2px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nf-sig-sub { color: #b7bcc6; font-size: .82em; min-height: 1.1em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nf-sig-botones { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.nf-sig-boton { background: rgba(255,255,255,.12); color: #f2f4f8; border: 1px solid rgba(255,255,255,.18); border-radius: 6px;
+  padding: 8px 12px; font-size: .9em; cursor: pointer; }
+.nf-sig-boton.nf-sig-ver { background: #fff; color: #0a0c10; font-weight: 700; border-color: #fff; }
+.nf-sig-boton:hover, .nf-sig-boton:focus { outline: 2px solid #e50914; outline-offset: 1px; }
+.nf-sig-creditos { background: transparent; border-color: transparent; color: #9aa3b0; }
+.nf-sig-creditos:hover, .nf-sig-creditos:focus { color: #fff; }
+/* Si no caben las dos tarjetas abajo (calificación a la izquierda), la de siguiente sube. */
+@media (max-width: 900px) {
+  .nf-sig { bottom: auto; top: 70px; }
+}
+@media (max-width: 620px) {
+  .nf-sig { left: 12px; right: 12px; width: auto; max-width: none; }
+  .nf-sig-img { width: 96px; height: 54px; }
+  .nf-saltar { right: 12px; bottom: 98px; }
+}
